@@ -13,22 +13,10 @@
   <style>
     :root {
       --bg: #070913;
-      --bg-2: #0f1428;
-      --surface: #141a33;
-      --surface-2: #1c2445;
       --border: rgba(255, 255, 255, 0.08);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #8b5cf6;
-      --primary-2: #d946ef;
-      --gold: #f59e0b;
-      --gold-2: #fde68a;
-      --neon: #10b981;
-      --danger: #ef4444;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
       margin: 0;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
@@ -43,7 +31,6 @@
       justify-content: center;
       align-items: center;
     }
-
     .app-shell {
       width: 100%;
       max-width: 460px;
@@ -55,7 +42,6 @@
       overflow: hidden;
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
     }
-
     @media (min-width: 520px) {
       .app-shell {
         height: min(94dvh, 880px);
@@ -63,51 +49,24 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
       }
     }
-
     ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
-
     .view { display: none; flex-direction: column; flex: 1; min-height: 0; }
     .view.active { display: flex; animation: fadeSlide 0.22s ease-out; }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .glass {
-      background: rgba(20, 26, 51, 0.75);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-    }
-    .gold-text {
-      background: linear-gradient(90deg, #f59e0b, #fde68a, #f59e0b);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .glass { background: rgba(20, 26, 51, 0.75); backdrop-filter: blur(12px); border: 1px solid var(--border); }
+    .gold-text { background: linear-gradient(90deg, #f59e0b, #fde68a, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .brand-grad { background: linear-gradient(135deg, #8b5cf6, #d946ef); }
     .gold-grad { background: linear-gradient(135deg, #f59e0b, #d97706); }
-
     .frame-none { border: 2px solid rgba(255, 255, 255, 0.18); }
-    .frame-gold {
-      border: 2.5px solid #f59e0b;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
-    }
-    .frame-royal {
-      border: 2.5px solid #d946ef;
-      box-shadow: 0 0 14px rgba(217, 70, 239, 0.65), inset 0 0 8px rgba(139, 92, 246, 0.5);
-    }
-    .frame-neon {
-      border: 2.5px solid #10b981;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
-    }
-
+    .frame-gold { border: 2.5px solid #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.55); }
+    .frame-royal { border: 2.5px solid #d946ef; box-shadow: 0 0 14px rgba(217, 70, 239, 0.65); }
+    .frame-neon { border: 2.5px solid #10b981; box-shadow: 0 0 14px rgba(16, 185, 129, 0.65); }
     .speaking-ring { animation: speakPulse 1.3s infinite ease-in-out; }
     @keyframes speakPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7), 0 0 14px rgba(16, 185, 129, 0.5); }
       50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0), 0 0 22px rgba(16, 185, 129, 0.75); }
     }
-
     @keyframes giftPop {
       0% { opacity: 0; transform: translate(-50%, -35%) scale(0.4); }
       20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
@@ -115,67 +74,27 @@
       100% { opacity: 0; transform: translate(-50%, -75%) scale(1.25); }
     }
     .gift-anim { animation: giftPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
     .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(3, 5, 12, 0.72);
-      backdrop-filter: blur(5px);
-      display: none;
-      z-index: 60;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: absolute; inset: 0; background: rgba(3, 5, 12, 0.72); backdrop-filter: blur(5px);
+      display: none; z-index: 60; align-items: center; justify-content: center; padding: 16px;
     }
-    .overlay.active { display: flex; animation: fadeIn 0.16s ease-out; }
+    .overlay.active { display: flex; }
     .overlay.bottom { align-items: flex-end; padding: 0; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
     .sheet {
-      width: 100%;
-      background: linear-gradient(180deg, #161d3a 0%, #0d1226 100%);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 22px 22px 0 0;
-      padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
-      max-height: 78dvh;
-      overflow-y: auto;
-      animation: sheetUp 0.2s ease-out;
+      width: 100%; background: linear-gradient(180deg, #161d3a 0%, #0d1226 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.12); border-radius: 22px 22px 0 0;
+      padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 78dvh; overflow-y: auto;
     }
-    @keyframes sheetUp {
-      from { transform: translateY(40px); opacity: 0.6; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
     .toast {
-      position: absolute;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(20, 26, 51, 0.96);
-      border: 1px solid rgba(139, 92, 246, 0.5);
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      z-index: 100;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s, transform 0.2s;
-      white-space: nowrap;
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(20, 26, 51, 0.96); border: 1px solid rgba(139, 92, 246, 0.5); color: #fff;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; z-index: 100;
+      pointer-events: none; opacity: 0; transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
-
-    .live-dot {
-      width: 6px; height: 6px; border-radius: 50%; background: #10b981;
-      animation: blink 1.4s infinite;
-    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; animation: blink 1.4s infinite; }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     .room-bg {
       background:
         radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.32), transparent 55%),
@@ -190,14 +109,11 @@
     <div id="giftStage" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
     <div id="remoteAudioContainer" class="hidden"></div>
 
-    <!-- ==================== 1. MAIN TABS WRAPPER ==================== -->
     <div id="mainAppView" class="flex flex-col flex-1 min-h-0">
-
-      <!-- TAB: ROOMS -->
       <section id="tab-rooms" class="view active">
         <header class="px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90 backdrop-blur">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl brand-grad flex items-center justify-center text-lg shadow-lg shadow-purple-600/30">🎙️</div>
+            <div class="w-9 h-9 rounded-xl brand-grad flex items-center justify-center text-lg">🎙️</div>
             <div>
               <h1 class="text-base font-extrabold leading-tight">توب <span class="gold-text">لايف</span></h1>
               <p class="text-[11px] text-slate-400">Top Live • رومات صوتية وهدايا</p>
@@ -205,10 +121,9 @@
           </div>
           <div class="flex items-center gap-2">
             <button onclick="switchTab('store')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold">
-              <span>🪙</span>
-              <span id="headerCoins">1,500</span>
+              <span>🪙</span><span id="headerCoins">1,500</span>
             </button>
-            <button onclick="openSettings()" class="w-9 h-9 rounded-full bg-[#1a2140] border border-white/10 flex items-center justify-center text-sm hover:border-purple-400 transition">⚙️</button>
+            <button onclick="openSettings()" class="w-9 h-9 rounded-full bg-[#1a2140] border border-white/10 flex items-center justify-center text-sm">⚙️</button>
           </div>
         </header>
 
@@ -216,18 +131,15 @@
           <div class="relative flex-1">
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
             <input id="roomSearch" type="text" placeholder="ابحث عن اسم روم أو ID..."
-              class="w-full pr-9 pl-3 py-2 rounded-full bg-[#141a33] border border-white/10 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-500 transition" />
+              class="w-full pr-9 pl-3 py-2 rounded-full bg-[#141a33] border border-white/10 text-xs text-white outline-none focus:border-purple-500" />
           </div>
-          <button onclick="openCreateRoom()" class="px-3.5 py-2 rounded-full brand-grad text-xs font-bold shadow-lg shadow-purple-600/25 shrink-0 active:scale-95 transition">
-            + إنشاء
-          </button>
+          <button onclick="openCreateRoom()" class="px-3.5 py-2 rounded-full brand-grad text-xs font-bold shrink-0">+ إنشاء</button>
         </div>
 
         <div id="categoryBar" class="px-4 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
         <div id="roomsContainer" class="flex-1 overflow-y-auto px-4 pt-2 pb-4 grid grid-cols-2 gap-3 content-start"></div>
       </section>
 
-      <!-- TAB: STORE -->
       <section id="tab-store" class="view">
         <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90">
           <h2 class="text-base font-extrabold">🛒 المتجر والشحن</h2>
@@ -236,28 +148,21 @@
           </div>
         </header>
         <div class="flex-1 overflow-y-auto p-4 space-y-5">
-          <div class="rounded-2xl p-4 gold-grad text-slate-950 relative overflow-hidden shadow-lg shadow-amber-600/20">
-            <div class="relative z-10">
-              <div class="text-xs font-bold opacity-80">رصيدك الحالي من العملات</div>
-              <div class="text-2xl font-black mt-0.5"><span id="storeBannerCoins">1,500</span> 🪙</div>
-              <p class="text-[11px] font-semibold mt-1 opacity-85">اشحن عملاتك وأرسل الهدايا الملكية لرفع مستواك</p>
-            </div>
-            <div class="absolute -left-3 -bottom-4 text-7xl opacity-20">👑</div>
+          <div class="rounded-2xl p-4 gold-grad text-slate-950">
+            <div class="text-xs font-bold opacity-80">رصيدك الحالي من العملات</div>
+            <div class="text-2xl font-black mt-0.5"><span id="storeBannerCoins">1,500</span> 🪙</div>
           </div>
-
           <div>
-            <h3 class="text-sm font-bold mb-2.5 flex items-center gap-1.5"><span>🪙</span> باقات شحن العملات</h3>
+            <h3 class="text-sm font-bold mb-2.5">🪙 باقات شحن العملات</h3>
             <div id="coinPackages" class="grid grid-cols-2 gap-2.5"></div>
           </div>
-
           <div>
-            <h3 class="text-sm font-bold mb-2.5 flex items-center gap-1.5"><span>✨</span> إطارات الأفاتار VIP</h3>
+            <h3 class="text-sm font-bold mb-2.5">✨ إطارات الأفاتار VIP</h3>
             <div id="framesStore" class="grid grid-cols-2 gap-2.5"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB: MESSAGES -->
       <section id="tab-messages" class="view">
         <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90">
           <h2 class="text-base font-extrabold">💬 الرسائل الخاصة</h2>
@@ -266,91 +171,49 @@
         <div id="conversationsList" class="flex-1 overflow-y-auto divide-y divide-white/5"></div>
       </section>
 
-      <!-- TAB: PROFILE -->
       <section id="tab-profile" class="view">
         <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90">
           <h2 class="text-base font-extrabold">👤 حسابي</h2>
-          <button onclick="openSettings()" class="px-3 py-1 rounded-full bg-[#1a2140] border border-white/10 text-xs font-bold flex items-center gap-1 hover:border-purple-400">
-            ⚙️ الإعدادات
-          </button>
+          <button onclick="openSettings()" class="px-3 py-1 rounded-full bg-[#1a2140] border border-white/10 text-xs font-bold">⚙️ الإعدادات</button>
         </header>
         <div class="flex-1 overflow-y-auto p-4 space-y-4">
-          <div class="rounded-2xl p-5 glass relative overflow-hidden text-center">
-            <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-purple-600/30 to-transparent"></div>
-            <div class="relative z-10 flex flex-col items-center">
-              <div id="profileAvatarWrap" class="w-20 h-20 rounded-full bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden frame-none mb-2.5"></div>
-              <div class="flex items-center gap-2">
-                <h3 id="profileName" class="text-lg font-extrabold">مستخدم</h3>
-                <span id="profileLevelBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black brand-grad">Lv.1</span>
+          <div class="rounded-2xl p-5 glass text-center flex flex-col items-center">
+            <div id="profileAvatarWrap" class="w-20 h-20 rounded-full bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden frame-none mb-2.5"></div>
+            <div class="flex items-center gap-2">
+              <h3 id="profileName" class="text-lg font-extrabold">مستخدم</h3>
+              <span id="profileLevelBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black brand-grad">Lv.1</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">ID: <span id="profileId" class="font-mono text-slate-300">849201</span></div>
+            <p id="profileBio" class="text-xs text-slate-300 mt-2"></p>
+            <div class="w-full mt-4 bg-[#0b0f20] rounded-xl p-3 border border-white/5">
+              <div class="flex justify-between text-[11px] font-bold mb-1.5">
+                <span class="text-purple-300">تقدم المستوى</span>
+                <span id="profileXpText" class="text-slate-300">0 / 100 XP</span>
               </div>
-              <div class="text-xs text-slate-400 mt-0.5">ID: <span id="profileId" class="font-mono text-slate-300">849201</span></div>
-              <p id="profileBio" class="text-xs text-slate-300 mt-2 max-w-[260px] leading-relaxed">أهلاً بكم في توب لايف (Top Live) ✨</p>
-              <div class="w-full mt-4 bg-[#0b0f20] rounded-xl p-3 border border-white/5">
-                <div class="flex justify-between text-[11px] font-bold mb-1.5">
-                  <span class="text-purple-300">تقدم المستوى</span>
-                  <span id="profileXpText" class="text-slate-300">0 / 100 XP</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div id="profileXpBar" class="h-full brand-grad rounded-full transition-all duration-300" style="width: 10%"></div>
-                </div>
+              <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="profileXpBar" class="h-full brand-grad rounded-full" style="width: 10%"></div>
               </div>
             </div>
           </div>
-
           <div class="grid grid-cols-3 gap-2.5">
-            <div class="glass rounded-xl p-3 text-center">
-              <div id="statCoins" class="text-base font-black text-amber-400">1,500</div>
-              <div class="text-[11px] text-slate-400">العملات 🪙</div>
-            </div>
-            <div class="glass rounded-xl p-3 text-center">
-              <div id="statGifts" class="text-base font-black text-pink-400">0</div>
-              <div class="text-[11px] text-slate-400">هدايا أرسلت 🎁</div>
-            </div>
-            <div class="glass rounded-xl p-3 text-center">
-              <div id="statFollowing" class="text-base font-black text-emerald-400">0</div>
-              <div class="text-[11px] text-slate-400">متابَعة</div>
-            </div>
+            <div class="glass rounded-xl p-3 text-center"><div id="statCoins" class="text-base font-black text-amber-400">1,500</div><div class="text-[11px] text-slate-400">العملات 🪙</div></div>
+            <div class="glass rounded-xl p-3 text-center"><div id="statGifts" class="text-base font-black text-pink-400">0</div><div class="text-[11px] text-slate-400">هدايا 🎁</div></div>
+            <div class="glass rounded-xl p-3 text-center"><div id="statFollowing" class="text-base font-black text-emerald-400">0</div><div class="text-[11px] text-slate-400">متابَعة</div></div>
           </div>
-
-          <div class="space-y-2">
-            <button onclick="openSettings()" class="w-full glass rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold hover:border-purple-500/50 transition">
-              <span>🎨 تعديل الصورة والاسم والنبذة</span>
-              <span class="text-slate-400">←</span>
-            </button>
-            <button onclick="switchTab('store')" class="w-full glass rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold hover:border-amber-500/50 transition">
-              <span>🪙 شحن رصيد العملات وإطارات VIP</span>
-              <span class="text-slate-400">←</span>
-            </button>
-            <button onclick="addFreeCoins()" class="w-full rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold bg-amber-500/15 border border-amber-500/40 text-amber-200 hover:bg-amber-500/25 transition">
-              <span>🎁 الحصول على 1,000 عملة تجريبية مجاناً</span>
-              <span>+1000</span>
-            </button>
-          </div>
+          <button onclick="addFreeCoins()" class="w-full rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold bg-amber-500/15 border border-amber-500/40 text-amber-200">
+            <span>🎁 الحصول على 1,000 عملة تجريبية</span><span>+1000</span>
+          </button>
         </div>
       </section>
 
-      <!-- Bottom Navigation -->
       <nav class="shrink-0 bg-[#0b0f20]/95 backdrop-blur border-t border-white/10 px-2 pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1">
-        <button data-tab="rooms" onclick="switchTab('rooms')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-purple-300 bg-purple-500/15 font-bold transition">
-          <span class="text-lg leading-none">🎙️</span>
-          <span class="text-[11px]">الرومات</span>
-        </button>
-        <button data-tab="store" onclick="switchTab('store')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition">
-          <span class="text-lg leading-none">🛒</span>
-          <span class="text-[11px]">المتجر</span>
-        </button>
-        <button data-tab="messages" onclick="switchTab('messages')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition">
-          <span class="text-lg leading-none">💬</span>
-          <span class="text-[11px]">الرسائل</span>
-        </button>
-        <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition">
-          <span class="text-lg leading-none">👤</span>
-          <span class="text-[11px]">حسابي</span>
-        </button>
+        <button data-tab="rooms" onclick="switchTab('rooms')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-purple-300 bg-purple-500/15 font-bold"><span class="text-lg">🎙️</span><span class="text-[11px]">الرومات</span></button>
+        <button data-tab="store" onclick="switchTab('store')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold"><span class="text-lg">🛒</span><span class="text-[11px]">المتجر</span></button>
+        <button data-tab="messages" onclick="switchTab('messages')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold"><span class="text-lg">💬</span><span class="text-[11px]">الرسائل</span></button>
+        <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold"><span class="text-lg">👤</span><span class="text-[11px]">حسابي</span></button>
       </nav>
     </div>
 
-    <!-- ==================== 2. ACTIVE ROOM VIEW ==================== -->
     <section id="roomView" class="view room-bg absolute inset-0 z-30">
       <header class="px-3 py-2.5 flex items-center justify-between border-b border-white/10 bg-[#0b0f20]/50 backdrop-blur">
         <div class="flex items-center gap-2 min-w-0">
@@ -371,47 +234,37 @@
           <button onclick="leaveRoom()" class="px-2.5 py-1.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 text-xs font-bold">مغادرة</button>
         </div>
       </header>
-
       <div class="px-3 pt-3 pb-2 border-b border-white/10">
         <div id="hostSeatContainer" class="flex justify-center mb-3"></div>
         <div id="seatsGrid" class="grid grid-cols-4 gap-x-2 gap-y-2.5"></div>
       </div>
-
       <div id="roomChatBox" class="flex-1 overflow-y-auto px-3 py-2.5 space-y-2"></div>
-
       <div class="px-2.5 pt-2 pb-[calc(10px+env(safe-area-inset-bottom))] bg-[#0a0e1d]/95 border-t border-white/10 flex items-center gap-1.5">
-        <button id="micToggleBtn" onclick="toggleMic()" class="w-9 h-9 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 flex items-center justify-center text-sm shrink-0" title="المايك">🔇</button>
+        <button id="micToggleBtn" onclick="toggleMic()" class="w-9 h-9 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 flex items-center justify-center text-sm shrink-0">🔇</button>
         <form id="roomChatForm" class="flex-1 flex items-center gap-1.5 min-w-0">
           <input id="roomChatInput" type="text" placeholder="اكتب رسالة..." autocomplete="off"
-            class="flex-1 min-w-0 px-3 py-2 rounded-full bg-[#161d38] border border-white/10 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-500" />
+            class="flex-1 min-w-0 px-3 py-2 rounded-full bg-[#161d38] border border-white/10 text-xs text-white outline-none focus:border-purple-500" />
           <button type="button" onclick="toggleEmojiBar()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm shrink-0">😊</button>
           <button type="submit" class="px-3 h-8 rounded-full brand-grad text-xs font-bold shrink-0">إرسال</button>
         </form>
-        <button onclick="openGiftSheet()" class="w-9 h-9 rounded-full gold-grad text-slate-950 flex items-center justify-center text-base shadow-lg shadow-amber-500/30 shrink-0 active:scale-95 transition" title="الهدايا">🎁</button>
+        <button onclick="openGiftSheet()" class="w-9 h-9 rounded-full gold-grad text-slate-950 flex items-center justify-center text-base shrink-0">🎁</button>
       </div>
-
       <div id="emojiBar" class="hidden absolute bottom-14 left-3 right-3 glass rounded-2xl p-2 flex items-center justify-around z-40"></div>
     </section>
 
-    <!-- ==================== 3. PRIVATE DM VIEW ==================== -->
     <section id="dmView" class="view bg-[#090d1c] absolute inset-0 z-30">
       <header class="px-3 py-3 flex items-center gap-2.5 border-b border-white/10 bg-[#0e1428]">
         <button onclick="closeDm()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">→</button>
         <div id="dmAvatar" class="w-9 h-9 rounded-full bg-[#1c2445] flex items-center justify-center text-lg">👤</div>
-        <div class="flex-1 min-w-0">
-          <div id="dmName" class="text-sm font-bold truncate">الاسم</div>
-          <div class="text-[10px] text-emerald-400">متصل الآن</div>
-        </div>
+        <div class="flex-1 min-w-0"><div id="dmName" class="text-sm font-bold truncate">الاسم</div><div class="text-[10px] text-emerald-400">متصل الآن</div></div>
       </header>
       <div id="dmMessages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
       <form id="dmForm" class="p-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] bg-[#0e1428] border-t border-white/10 flex items-center gap-2">
-        <input id="dmInput" type="text" placeholder="اكتب رسالتك..." autocomplete="off"
-          class="flex-1 px-3.5 py-2 rounded-full bg-[#161d38] border border-white/10 text-xs text-white outline-none focus:border-purple-500" />
+        <input id="dmInput" type="text" placeholder="اكتب رسالتك..." autocomplete="off" class="flex-1 px-3.5 py-2 rounded-full bg-[#161d38] border border-white/10 text-xs text-white outline-none" />
         <button type="submit" class="px-4 py-2 rounded-full brand-grad text-xs font-bold">إرسال</button>
       </form>
     </section>
 
-    <!-- ==================== 4. MODALS & BOTTOM SHEETS ==================== -->
     <div id="giftOverlay" class="overlay bottom" onclick="if(event.target===this) closeOverlay('giftOverlay')">
       <div class="sheet">
         <div class="flex items-center justify-between mb-3">
@@ -421,10 +274,7 @@
             <button onclick="closeOverlay('giftOverlay')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
           </div>
         </div>
-        <div class="mb-3">
-          <div class="text-[11px] text-slate-400 font-bold mb-1.5">المستلم:</div>
-          <div id="giftRecipients" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-        </div>
+        <div class="mb-3"><div id="giftRecipients" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div></div>
         <div id="giftsGrid" class="grid grid-cols-3 gap-2"></div>
       </div>
     </div>
@@ -445,26 +295,12 @@
     <div id="createRoomOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('createRoomOverlay')">
       <div class="w-full max-w-[340px] glass rounded-2xl p-4">
         <h3 class="text-base font-extrabold mb-3">🎙️ إنشاء روم صوتي جديد</h3>
-        <label class="text-[11px] text-slate-400 font-bold block mb-1">اسم الروم</label>
-        <input id="newRoomTitle" type="text" maxlength="28" placeholder="مثال: سهرة العراق وتعارف"
-          class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none focus:border-purple-500 mb-3" />
-
-        <label class="text-[11px] text-slate-400 font-bold block mb-1">التصنيف</label>
+        <input id="newRoomTitle" type="text" maxlength="28" placeholder="اسم الروم" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-3" />
         <select id="newRoomCategory" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-3">
-          <option value="تعارف">تعارف</option>
-          <option value="شائع">شائع</option>
-          <option value="ألعاب">ألعاب</option>
-          <option value="موسيقى">موسيقى</option>
-          <option value="جديد">جديد</option>
+          <option value="تعارف">تعارف</option><option value="شائع">شائع</option><option value="ألعاب">ألعاب</option><option value="موسيقى">موسيقى</option><option value="جديد">جديد</option>
         </select>
-
-        <label class="text-[11px] text-slate-400 font-bold block mb-1">أيقونة الروم</label>
         <div id="newRoomIcons" class="grid grid-cols-6 gap-1.5 mb-3"></div>
-
-        <label class="text-[11px] text-slate-400 font-bold block mb-1">رمز قفل الروم (اختياري)</label>
-        <input id="newRoomPin" type="text" maxlength="6" placeholder="اتركه فارغاً ليكون مفتوحاً"
-          class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-4" />
-
+        <input id="newRoomPin" type="text" maxlength="6" placeholder="رمز قفل الروم (اختياري)" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-4" />
         <div class="flex gap-2 justify-end">
           <button onclick="closeOverlay('createRoomOverlay')" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">إلغاء</button>
           <button onclick="confirmCreateRoom()" class="px-5 py-2 rounded-xl brand-grad text-xs font-bold">إنشاء ودخول</button>
@@ -478,45 +314,30 @@
           <h3 class="text-base font-extrabold">⚙️ إعدادات Top Live والحساب</h3>
           <button onclick="closeOverlay('settingsOverlay')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
         </div>
-
         <div class="text-center mb-3">
           <div id="setAvatarPreview" class="w-20 h-20 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden frame-gold mb-2"></div>
           <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-bold cursor-pointer">
-            <span>📷 رفع صورة من الجهاز</span>
-            <input id="setAvatarFile" type="file" accept="image/*" hidden />
+            <span>📷 رفع صورة</span><input id="setAvatarFile" type="file" accept="image/*" hidden />
           </label>
         </div>
-
-        <div class="text-[11px] text-slate-400 font-bold mb-1.5">أو اختر أفاتار جاهز:</div>
         <div id="setPresetAvatars" class="grid grid-cols-6 gap-1.5 mb-3"></div>
-
-        <label class="text-[11px] text-slate-400 font-bold block mb-1">الاسم الظاهر</label>
         <input id="setName" type="text" maxlength="18" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-2.5" />
-
-        <label class="text-[11px] text-slate-400 font-bold block mb-1">النبذة الشخصية (Bio)</label>
         <input id="setBio" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-3" />
-
-        <label class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#0c1022] border border-white/10 text-xs font-bold mb-3 cursor-pointer">
+        <label class="text-[11px] text-slate-400 font-bold block mb-1">اختيار المايكروفون</label>
+        <select id="setMicDevice" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-xs text-white outline-none mb-3"></select>
+        <label class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#0c1022] border border-white/10 text-xs font-bold mb-3">
           <span>🔔 أصوات التنبيهات والهدايا</span>
           <input id="setSound" type="checkbox" class="w-4 h-4 accent-purple-500" />
         </label>
-
-        <button onclick="addFreeCoins()" class="w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-bold mb-3">
-          🎁 شحن +1,000 عملة تجريبية مجاناً
-        </button>
-
         <div class="flex gap-2 justify-end">
           <button onclick="closeOverlay('settingsOverlay')" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">إلغاء</button>
-          <button onclick="saveSettings()" class="px-5 py-2 rounded-xl brand-grad text-xs font-bold">حفظ التغييرات</button>
+          <button onclick="saveSettings()" class="px-5 py-2 rounded-xl brand-grad text-xs font-bold">حفظ</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // SUPABASE REALTIME CONFIG
-    // =========================================================================
     const SUPABASE_URL = "https://tkwwlovrkyewioosljhg.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_t6oc3i8zT4UxKI-AJWaL-A_IxuLsRtD";
     const sb = (window.supabase && SUPABASE_URL.includes("supabase.co"))
@@ -527,29 +348,30 @@
     let lobbyChannel = null;
     const seenMessageIds = new Set();
 
-    // =========================================================================
-    // WEBRTC VOICE MESH CONFIG
-    // =========================================================================
+    // أضف خادم TURN الفعلي لحسابك (Metered / Twilio / Cloudflare Calls)
     const RTC_CONFIG = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" }
-      ]
+      ],
+      iceTransportPolicy: "all"
     };
+
+    const MIC_CONSTRAINTS = {
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      video: false
+    };
+
     const myPeerId = "peer_" + Math.random().toString(36).slice(2, 10);
     const peerConnections = new Map();
     const peerSeatMap = new Map();
     const remoteAudioEls = new Map();
 
-    // =========================================================================
-    // DATA & STATE
-    // =========================================================================
     const STORAGE_KEY = "top_live_app_v1";
     const CATEGORIES = ["الكل", "شائع", "جديد", "تعارف", "ألعاب", "موسيقى"];
     const PRESET_AVATARS = ["😎", "👑", "🦁", "🎧", "🔥", "🌸", "🚀", "🎮", "🦋", "🐼", "⚡", "💎"];
     const ROOM_ICONS = ["🔥", "👑", "🎧", "🎮", "🌹", "✨"];
     const EMOJIS = ["❤️", "😂", "🔥", "👏", "😍", "🌹", "👑", "🎉"];
-
     const GIFTS = [
       { id: "rose", name: "وردة", icon: "🌹", price: 10, xp: 10 },
       { id: "coffee", name: "قهوة", icon: "☕", price: 25, xp: 25 },
@@ -558,14 +380,12 @@
       { id: "car", name: "سيارة رياضية", icon: "🏎️", price: 500, xp: 600 },
       { id: "rocket", name: "صاروخ نيون", icon: "🚀", price: 1000, xp: 1300 }
     ];
-
     const COIN_PACKS = [
       { coins: 500, price: "0.99$", bonus: "الأكثر تجربة" },
       { coins: 1500, price: "2.99$", bonus: "+150 هدية" },
       { coins: 5000, price: "7.99$", bonus: "الأكثر طلباً" },
       { coins: 12000, price: "16.99$", bonus: "VIP مضاعف" }
     ];
-
     const FRAMES = [
       { id: "frame-none", name: "إطار أساسي", price: 0 },
       { id: "frame-gold", name: "الإطار الذهبي", price: 300 },
@@ -579,17 +399,11 @@
         name: "نجم_TopLive_" + Math.floor(10 + Math.random() * 89),
         avatar: "👑",
         bio: "أهلاً بكم في توب لايف (Top Live) ✨",
-        coins: 1500,
-        xp: 40,
-        level: 1,
-        giftsSent: 0,
-        frame: "frame-gold",
-        ownedFrames: ["frame-none", "frame-gold"],
-        sound: true,
-        followedRooms: []
+        coins: 1500, xp: 40, level: 1, giftsSent: 0,
+        frame: "frame-gold", ownedFrames: ["frame-none", "frame-gold"],
+        sound: true, followedRooms: [], micDeviceId: ""
       },
-      rooms: [],
-      conversations: []
+      rooms: [], conversations: []
     };
 
     let state = loadState();
@@ -603,6 +417,9 @@
     let activeDmId = null;
     let micStream = null;
     let micEnabled = false;
+    let micAnalyserCtx = null;
+    let micAnalyserRaf = null;
+    let localSpeaking = false;
     let mutedSeats = new Set();
 
     function loadState() {
@@ -610,36 +427,15 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return {
-            ...defaultState,
-            ...parsed,
-            user: { ...defaultState.user, ...(parsed.user || {}) }
-          };
+          return { ...defaultState, ...parsed, user: { ...defaultState.user, ...(parsed.user || {}) } };
         }
-      } catch (e) {}
+      } catch (_) {}
       return JSON.parse(JSON.stringify(defaultState));
     }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast("الصورة كبيرة على الحفظ المحلي");
-      }
-    }
-
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
     const $ = (id) => document.getElementById(id);
-
-    function esc(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function renderAvatar(val) {
-      if (typeof val === "string" && val.startsWith("data:image")) {
-        return `<img src="${val}" class="w-full h-full object-cover rounded-full" alt="avatar" />`;
-      }
-      return esc(val || "👤");
-    }
+    const esc = (str) => String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const renderAvatar = (val) => (typeof val === "string" && val.startsWith("data:image")) ? `<img src="${val}" class="w-full h-full object-cover rounded-full" alt="avatar" />` : esc(val || "👤");
 
     function showToast(msg) {
       const t = $("toast");
@@ -650,31 +446,46 @@
     }
 
     // =========================================================================
-    // SHARED UNLOCKED AUDIO ENGINE (MOBILE & REALTIME GIFTS)
+    // AUDIO ENGINE (GIFTS + REMOTE UNLOCK + MIC METER + SAFE SWITCH)
     // =========================================================================
     let sharedAudioCtx = null;
+    const giftAudioEl = document.createElement("audio");
+    giftAudioEl.playsInline = true;
+    giftAudioEl.preload = "auto";
+    document.body.appendChild(giftAudioEl);
 
     function ensureAudioContext() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
-      if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
-      if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
+      if (!sharedAudioCtx || sharedAudioCtx.state === "closed") sharedAudioCtx = new Ctx();
+      if (sharedAudioCtx.state === "suspended" || sharedAudioCtx.state === "interrupted") {
+        sharedAudioCtx.resume().catch(() => {});
+      }
       return sharedAudioCtx;
+    }
+
+    function unlockAllRemoteAudio() {
+      const container = $("remoteAudioContainer");
+      if (!container) return;
+      container.querySelectorAll("audio").forEach((el) => {
+        el.muted = false;
+        el.volume = 1;
+        if (el.srcObject) el.play().catch(() => {});
+      });
     }
 
     function unlockAudioOnGesture() {
       const ctx = ensureAudioContext();
-      if (!ctx) return;
-      try {
-        const buf = ctx.createBuffer(1, 1, 22050);
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.start(0);
-      } catch (_) {}
-      remoteAudioEls.forEach(audio => {
-        if (audio.srcObject) audio.play().catch(() => {});
-      });
+      if (ctx) {
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (_) {}
+      }
+      unlockAllRemoteAudio();
     }
 
     document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
@@ -693,37 +504,96 @@
         g.gain.setValueAtTime(0.08, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         o.connect(g);
-        g.connect(ctx.destination);
+        o.connect(ctx.destination);
         o.start(now);
         o.stop(now + dur + 0.02);
-      } catch (e) {}
+      } catch (_) {}
     }
 
     function playGiftSound(giftIcon = "🎁") {
       if (!state.user.sound) return;
       try {
         const ctx = ensureAudioContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const notes = giftIcon === "🚀" || giftIcon === "🏎️"
-          ? [659.25, 880, 1174.66, 1567.98]
-          : [783.99, 1046.5, 1318.5];
+        if (ctx && ctx.state !== "running") ctx.resume().catch(() => {});
+        const notes = giftIcon === "🚀" || giftIcon === "🏎️" ? [659.25, 880, 1174.66, 1567.98] : [783.99, 1046.5, 1318.5];
+        if (ctx) {
+          const now = ctx.currentTime;
+          notes.forEach((freq, i) => {
+            const t = now + i * 0.09;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(t);
+            o.stop(t + 0.3);
+          });
+        }
+        giftAudioEl.muted = false;
+        giftAudioEl.volume = 1;
+        giftAudioEl.play().catch(() => {});
+      } catch (_) {}
+    }
 
-        notes.forEach((freq, i) => {
-          const t = now + i * 0.09;
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = "triangle";
-          o.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-          o.connect(g);
-          g.connect(ctx.destination);
-          o.start(t);
-          o.stop(t + 0.3);
-        });
-      } catch (e) {}
+    function startSpeakingMeter(stream) {
+      stopSpeakingMeter();
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        micAnalyserCtx = new Ctx();
+        const src = micAnalyserCtx.createMediaStreamSource(stream);
+        const analyser = micAnalyserCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const tick = () => {
+          if (!micEnabled || !micStream) { localSpeaking = false; renderStage(); return; }
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          const nextSpeaking = avg > 14;
+          if (nextSpeaking !== localSpeaking) { localSpeaking = nextSpeaking; renderStage(); }
+          micAnalyserRaf = requestAnimationFrame(tick);
+        };
+        micAnalyserRaf = requestAnimationFrame(tick);
+      } catch (_) {}
+    }
+
+    function stopSpeakingMeter() {
+      if (micAnalyserRaf) { cancelAnimationFrame(micAnalyserRaf); micAnalyserRaf = null; }
+      localSpeaking = false;
+      if (micAnalyserCtx) { micAnalyserCtx.close().catch(() => {}); micAnalyserCtx = null; }
+    }
+
+    async function replaceOutgoingAudioTrack(newStream) {
+      const audioTrack = newStream?.getAudioTracks?.()[0] || null;
+      if (!audioTrack) return;
+      for (const pc of peerConnections.values()) {
+        const audioSender = pc.getSenders().find((s) => s.track && s.track.kind === "audio");
+        if (audioSender) await audioSender.replaceTrack(audioTrack).catch(() => {});
+        else pc.addTrack(audioTrack, newStream);
+      }
+    }
+
+    async function switchMicrophone(deviceId = null) {
+      unlockAudioOnGesture();
+      const constraints = {
+        audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), ...MIC_CONSTRAINTS.audio },
+        video: false
+      };
+      const nextStream = await navigator.mediaDevices.getUserMedia(constraints);
+      const oldStream = micStream;
+      micStream = nextStream;
+      micEnabled = true;
+      await replaceOutgoingAudioTrack(nextStream);
+      if (oldStream) oldStream.getTracks().forEach((t) => t.stop());
+      startSpeakingMeter(nextStream);
+      unlockAllRemoteAudio();
+      updateMicBtn();
+      renderStage();
+      sendVoiceSignal({ type: "announce" });
     }
 
     function extractGiftInfo(text = "") {
@@ -739,55 +609,32 @@
       if (!stage) return;
       const el = document.createElement("div");
       el.className = "gift-anim absolute top-1/2 left-1/2 flex flex-col items-center";
-      el.innerHTML = `
-        <div class="text-7xl drop-shadow-[0_0_25px_rgba(245,158,11,0.75)]">${esc(giftIcon)}</div>
-        <div class="mt-2 px-4 py-1 rounded-full gold-grad text-slate-950 text-xs font-black shadow-lg">
-          ${esc(senderName)} ← ${esc(recipientName)} (${esc(giftName)})
-        </div>
-      `;
+      el.innerHTML = `<div class="text-7xl">${esc(giftIcon)}</div><div class="mt-2 px-4 py-1 rounded-full gold-grad text-slate-950 text-xs font-black">${esc(senderName)} ← ${esc(recipientName)} (${esc(giftName)})</div>`;
       stage.appendChild(el);
       setTimeout(() => el.remove(), 2500);
     }
 
     // =========================================================================
-    // WEBRTC VOICE MESH HELPERS
+    // WEBRTC MESH
     // =========================================================================
     function sendVoiceSignal(payload) {
       if (!roomChannel || !activeRoom) return;
-      roomChannel.send({
-        type: "broadcast",
-        event: "webrtc-signal",
-        payload: { ...payload, from: myPeerId, seatIndex: mySeatIndex }
-      });
+      roomChannel.send({ type: "broadcast", event: "webrtc-signal", payload: { ...payload, from: myPeerId, seatIndex: mySeatIndex } });
     }
-
     function applyRemoteMuteStates() {
       peerSeatMap.forEach((seatIdx, peerId) => {
         const audioEl = remoteAudioEls.get(peerId);
         if (audioEl) audioEl.muted = mutedSeats.has(seatIdx);
       });
     }
-
     function closePeerConnection(peerId) {
       const pc = peerConnections.get(peerId);
-      if (pc) {
-        pc.ontrack = null;
-        pc.onicecandidate = null;
-        pc.close();
-        peerConnections.delete(peerId);
-      }
+      if (pc) { pc.ontrack = null; pc.onicecandidate = null; pc.close(); peerConnections.delete(peerId); }
       peerSeatMap.delete(peerId);
       const audioEl = remoteAudioEls.get(peerId);
-      if (audioEl) {
-        audioEl.srcObject = null;
-        audioEl.remove();
-        remoteAudioEls.delete(peerId);
-      }
+      if (audioEl) { audioEl.srcObject = null; audioEl.remove(); remoteAudioEls.delete(peerId); }
     }
-
-    function cleanupVoicePeers() {
-      [...peerConnections.keys()].forEach(closePeerConnection);
-    }
+    function cleanupVoicePeers() { [...peerConnections.keys()].forEach(closePeerConnection); }
 
     function createPeerConnection(remotePeerId, remoteSeatIndex = -1) {
       if (peerConnections.has(remotePeerId)) {
@@ -795,21 +642,16 @@
         if (remoteSeatIndex !== -1) peerSeatMap.set(remotePeerId, remoteSeatIndex);
         return existing;
       }
-
       const pc = new RTCPeerConnection(RTC_CONFIG);
       peerConnections.set(remotePeerId, pc);
       if (remoteSeatIndex !== -1) peerSeatMap.set(remotePeerId, remoteSeatIndex);
-
-      if (micStream) {
-        micStream.getTracks().forEach(track => pc.addTrack(track, micStream));
-      }
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          sendVoiceSignal({ to: remotePeerId, type: "candidate", candidate: ev.candidate });
-        }
+      if (micStream) micStream.getTracks().forEach(track => pc.addTrack(track, micStream));
+      pc.onconnectionstatechange = () => {
+        if (["failed", "disconnected", "closed"].includes(pc.connectionState)) closePeerConnection(remotePeerId);
       };
-
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) sendVoiceSignal({ to: remotePeerId, type: "candidate", candidate: ev.candidate });
+      };
       pc.ontrack = (ev) => {
         const stream = ev.streams && ev.streams[0];
         if (!stream) return;
@@ -824,9 +666,9 @@
         audioEl.srcObject = stream;
         const seatIdx = peerSeatMap.get(remotePeerId);
         audioEl.muted = seatIdx !== undefined ? mutedSeats.has(seatIdx) : false;
+        audioEl.volume = 1;
         audioEl.play().catch(() => {});
       };
-
       return pc;
     }
 
@@ -841,49 +683,32 @@
     async function handleVoiceSignal(msg) {
       if (!msg || !msg.from || msg.from === myPeerId) return;
       if (msg.to && msg.to !== myPeerId) return;
-
       if (msg.type === "announce") {
-        if (typeof msg.seatIndex === "number" && msg.seatIndex !== -1) {
-          peerSeatMap.set(msg.from, msg.seatIndex);
-          applyRemoteMuteStates();
-        }
-        if (micEnabled && micStream) {
-          await callPeer(msg.from, msg.seatIndex);
-        }
+        if (typeof msg.seatIndex === "number" && msg.seatIndex !== -1) { peerSeatMap.set(msg.from, msg.seatIndex); applyRemoteMuteStates(); }
+        if (micEnabled && micStream) await callPeer(msg.from, msg.seatIndex);
         return;
       }
-
-      if (msg.type === "bye") {
-        closePeerConnection(msg.from);
-        return;
-      }
-
+      if (msg.type === "bye") { closePeerConnection(msg.from); return; }
       if (msg.type === "offer" && msg.sdp) {
         const pc = createPeerConnection(msg.from, msg.seatIndex);
         await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
         if (micStream) {
           const senders = pc.getSenders().map(s => s.track).filter(Boolean);
-          micStream.getTracks().forEach(t => {
-            if (!senders.includes(t)) pc.addTrack(t, micStream);
-          });
+          micStream.getTracks().forEach(t => { if (!senders.includes(t)) pc.addTrack(t, micStream); });
         }
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
         sendVoiceSignal({ to: msg.from, type: "answer", sdp: pc.localDescription });
         return;
       }
-
       if (msg.type === "answer" && msg.sdp) {
         const pc = peerConnections.get(msg.from);
         if (pc) await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
         return;
       }
-
       if (msg.type === "candidate" && msg.candidate) {
         const pc = peerConnections.get(msg.from);
-        if (pc) {
-          try { await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (_) {}
-        }
+        if (pc) { try { await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (_) {} }
       }
     }
 
@@ -895,97 +720,55 @@
 
     function mapDbRoom(row) {
       const seats = normalizeSeats(row.seats);
-      const occupied = seats.filter(Boolean).length;
       return {
-        id: String(row.id),
-        title: row.title || "روم صوتي",
-        category: row.category || "شائع",
-        tag: row.category || "شائع",
-        icon: "🎙️",
-        count: Math.max(1, occupied + 1),
-        locked: false,
-        host: { name: row.host_name || "المضيف", avatar: "👑", level: 1, frame: "frame-gold" },
-        seats
+        id: String(row.id), title: row.title || "روم صوتي", category: row.category || "شائع", tag: row.category || "شائع",
+        icon: "🎙️", count: Math.max(1, seats.filter(Boolean).length + 1), locked: false,
+        host: { name: row.host_name || "المضيف", avatar: "👑", level: 1, frame: "frame-gold" }, seats
       };
     }
 
-    // =========================================================================
-    // SUPABASE HELPERS
-    // =========================================================================
     async function syncRoomsFromDb() {
       if (!sb) return;
       const { data, error } = await sb.from("rooms").select("*").order("created_at", { ascending: false });
-      if (!error && Array.isArray(data)) {
-        state.rooms = data.map(mapDbRoom);
-        saveState();
-        renderRooms();
-      }
+      if (!error && Array.isArray(data)) { state.rooms = data.map(mapDbRoom); saveState(); renderRooms(); }
     }
-
     async function createRoomDb(title, category, hostName, seats) {
-      if (!sb) return { error: { message: "عميل Supabase غير مهيأ" } };
+      if (!sb) return { error: { message: "Supabase غير مهيأ" } };
       const { data, error } = await sb.from("rooms").insert({ title, category, host_name: hostName, seats }).select().single();
-      if (error) { console.error("createRoomDb:", error); return { error }; }
-      return { room: mapDbRoom(data) };
+      return error ? { error } : { room: mapDbRoom(data) };
     }
-
-    async function updateSeatsDb(roomId, seats) {
-      if (!sb) return;
-      const { error } = await sb.from("rooms").update({ seats }).eq("id", roomId);
-      if (error) console.error("updateSeatsDb:", error);
-    }
-
     async function fetchMessagesDb(roomId) {
       if (!sb) return [];
       const { data, error } = await sb.from("messages").select("*").eq("room_id", roomId).order("created_at", { ascending: true });
       return error ? [] : (data || []);
     }
-
     async function sendMessageDb(roomId, senderName, senderAvatar, text) {
       if (!sb) return false;
       const { error } = await sb.from("messages").insert({ room_id: roomId, sender_name: senderName, sender_avatar: senderAvatar, text });
-      if (error) { console.error("sendMessageDb:", error); return false; }
-      return true;
+      return !error;
     }
 
     function subscribeLobbyRealtime() {
       if (!sb || lobbyChannel) return;
-      lobbyChannel = sb
-        .channel("lobby-rooms")
-        .on("postgres_changes", { event: "*", schema: "public", table: "rooms" }, async () => {
-          await syncRoomsFromDb();
-        })
-        .subscribe();
+      lobbyChannel = sb.channel("lobby-rooms").on("postgres_changes", { event: "*", schema: "public", table: "rooms" }, syncRoomsFromDb).subscribe();
     }
-
     function unsubscribeRoomRealtime() {
-      if (sb && roomChannel) {
-        sb.removeChannel(roomChannel);
-        roomChannel = null;
-      }
+      if (sb && roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; }
       cleanupVoicePeers();
     }
-
     function subscribeRoomRealtime(roomId) {
       unsubscribeRoomRealtime();
       if (!sb) return;
-      roomChannel = sb
-        .channel("room-" + roomId)
-        .on("broadcast", { event: "webrtc-signal" }, ({ payload }) => {
-          handleVoiceSignal(payload);
-        })
+      roomChannel = sb.channel("room-" + roomId)
+        .on("broadcast", { event: "webrtc-signal" }, ({ payload }) => handleVoiceSignal(payload))
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "rooms", filter: `id=eq.${roomId}` }, (payload) => {
           if (!activeRoom || String(activeRoom.id) !== String(roomId) || !payload.new || seatBusy) return;
           const updated = mapDbRoom(payload.new);
           activeRoom.seats = updated.seats;
           activeRoom.count = updated.count;
           const foundSeat = activeRoom.seats.findIndex(s => s && s.name === state.user.name);
-          if (foundSeat === -1 && mySeatIndex !== -1) {
-            mySeatIndex = -1;
-            stopMic();
-          } else if (foundSeat !== -1) {
-            mySeatIndex = foundSeat;
-          }
+          if (foundSeat === -1 && mySeatIndex !== -1) { mySeatIndex = -1; stopMic(); }
+          else if (foundSeat !== -1) { mySeatIndex = foundSeat; }
           $("activeRoomCount").textContent = activeRoom.count;
           renderStage();
         })
@@ -995,90 +778,52 @@
           seenMessageIds.add(m.id);
           const giftInfo = extractGiftInfo(m.text);
           addRoomMsg(m.sender_name, m.text, m.sender_avatar || "👤", 1, giftInfo.isGift);
-          if (giftInfo.isGift) {
-            playGiftSound(giftInfo.icon);
-            triggerGiftAnimation(m.sender_name, giftInfo.recipient, giftInfo.name, giftInfo.icon);
-          }
+          if (giftInfo.isGift) { playGiftSound(giftInfo.icon); triggerGiftAnimation(m.sender_name, giftInfo.recipient, giftInfo.name, giftInfo.icon); }
         })
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            sendVoiceSignal({ type: "announce" });
-          }
-        });
+        .subscribe((status) => { if (status === "SUBSCRIBED") sendVoiceSignal({ type: "announce" }); });
     }
 
-    // =========================================================================
-    // USER & XP
-    // =========================================================================
     function addXp(amount) {
       state.user.xp += amount;
       let needed = state.user.level * 100;
-      while (state.user.xp >= needed) {
-        state.user.xp -= needed;
-        state.user.level += 1;
-        needed = state.user.level * 100;
-        showToast(`🎉 مبروك! وصلت إلى المستوى Lv.${state.user.level}`);
-        playTone(760, 0.25);
-      }
-      saveState();
-      syncAllUserUI();
+      while (state.user.xp >= needed) { state.user.xp -= needed; state.user.level += 1; needed = state.user.level * 100; showToast(`🎉 المستوى Lv.${state.user.level}`); }
+      saveState(); syncAllUserUI();
     }
 
     function syncAllUserUI() {
       const coinsFmt = state.user.coins.toLocaleString("en-US");
-      $("headerCoins").textContent = coinsFmt;
-      $("storeCoins").textContent = coinsFmt;
-      $("storeBannerCoins").textContent = coinsFmt;
-      $("giftSheetCoins").textContent = coinsFmt;
-      $("statCoins").textContent = coinsFmt;
-      $("statGifts").textContent = state.user.giftsSent;
+      $("headerCoins").textContent = coinsFmt; $("storeCoins").textContent = coinsFmt; $("storeBannerCoins").textContent = coinsFmt;
+      $("giftSheetCoins").textContent = coinsFmt; $("statCoins").textContent = coinsFmt; $("statGifts").textContent = state.user.giftsSent;
       $("statFollowing").textContent = state.user.followedRooms.length;
-
       $("profileAvatarWrap").className = `w-20 h-20 rounded-full bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden mb-2.5 ${state.user.frame}`;
       $("profileAvatarWrap").innerHTML = renderAvatar(state.user.avatar);
-      $("profileName").textContent = state.user.name;
-      $("profileId").textContent = state.user.id;
-      $("profileBio").textContent = state.user.bio || "لا توجد نبذة شخصية";
-      $("profileLevelBadge").textContent = `Lv.${state.user.level}`;
-
+      $("profileName").textContent = state.user.name; $("profileId").textContent = state.user.id;
+      $("profileBio").textContent = state.user.bio || ""; $("profileLevelBadge").textContent = `Lv.${state.user.level}`;
       const needed = state.user.level * 100;
       $("profileXpText").textContent = `${state.user.xp} / ${needed} XP`;
       $("profileXpBar").style.width = `${Math.min(100, Math.round((state.user.xp / needed) * 100))}%`;
     }
 
-    // =========================================================================
-    // NAVIGATION
-    // =========================================================================
     function switchTab(tab) {
       document.querySelectorAll("#mainAppView .view").forEach(v => v.classList.remove("active"));
       $(`tab-${tab}`).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = active
-          ? "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-purple-300 bg-purple-500/15 font-bold transition"
-          : "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition";
+        btn.className = active ? "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-purple-300 bg-purple-500/15 font-bold" : "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold";
       });
       if (tab === "rooms") syncRoomsFromDb();
       if (tab === "store") renderStore();
       if (tab === "messages") renderConversations();
       if (tab === "profile") syncAllUserUI();
     }
+    const openOverlay = (id) => $(id).classList.add("active");
+    const closeOverlay = (id) => $(id).classList.remove("active");
 
-    function openOverlay(id) { $(id).classList.add("active"); }
-    function closeOverlay(id) { $(id).classList.remove("active"); }
-
-    // =========================================================================
-    // ROOMS LOBBY
-    // =========================================================================
     function renderCategories() {
-      const bar = $("categoryBar");
-      bar.innerHTML = "";
+      const bar = $("categoryBar"); bar.innerHTML = "";
       CATEGORIES.forEach(cat => {
         const btn = document.createElement("button");
-        const active = cat === currentCategory;
-        btn.className = active
-          ? "px-3.5 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0 shadow shadow-purple-600/30"
-          : "px-3.5 py-1 rounded-full bg-[#141a33] border border-white/10 text-slate-300 text-xs font-semibold shrink-0";
+        btn.className = cat === currentCategory ? "px-3.5 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0" : "px-3.5 py-1 rounded-full bg-[#141a33] border border-white/10 text-slate-300 text-xs font-semibold shrink-0";
         btn.textContent = cat;
         btn.onclick = () => { currentCategory = cat; renderCategories(); renderRooms(); };
         bar.appendChild(btn);
@@ -1087,77 +832,29 @@
 
     function renderRooms() {
       const q = $("roomSearch").value.trim().toLowerCase();
-      const box = $("roomsContainer");
-      box.innerHTML = "";
-      const filtered = state.rooms.filter(r => {
-        const catOk = currentCategory === "الكل" || r.category === currentCategory;
-        const qOk = !q || r.title.toLowerCase().includes(q) || String(r.id).toLowerCase().includes(q);
-        return catOk && qOk;
-      });
-
+      const box = $("roomsContainer"); box.innerHTML = "";
+      const filtered = state.rooms.filter(r => (currentCategory === "الكل" || r.category === currentCategory) && (!q || r.title.toLowerCase().includes(q) || String(r.id).toLowerCase().includes(q)));
       if (!filtered.length) {
-        const emptyTitle = state.rooms.length === 0 ? "لا توجد رومات حالياً" : "لا توجد رومات مطابقة لبحثك";
-        const emptySub = state.rooms.length === 0
-          ? "كن أول من ينشئ روماً صوتياً حقيقياً في توب لايف (Top Live) ويبدأ البث المباشر."
-          : "جرّب البحث بكلمة أخرى أو اختر تصنيفاً مختلفاً.";
-        box.innerHTML = `
-          <div class="col-span-2 flex flex-col items-center justify-center text-center py-16 px-6 glass rounded-2xl border border-white/10 mt-2">
-            <div class="w-16 h-16 rounded-2xl brand-grad flex items-center justify-center text-3xl shadow-lg shadow-purple-600/30 mb-3">🎙️</div>
-            <h3 class="text-sm font-extrabold text-white mb-1">${emptyTitle}</h3>
-            <p class="text-xs text-slate-400 leading-relaxed max-w-[240px] mb-4">${emptySub}</p>
-            <button onclick="openCreateRoom()" class="px-5 py-2.5 rounded-full brand-grad text-xs font-bold shadow-lg shadow-purple-600/30 active:scale-95 transition">
-              + إنشاء أول روم صوتي
-            </button>
-          </div>
-        `;
+        box.innerHTML = `<div class="col-span-2 text-center py-14 glass rounded-2xl"><div class="text-3xl mb-2">🎙️</div><div class="text-xs text-slate-400 mb-3">لا توجد رومات حالياً</div><button onclick="openCreateRoom()" class="px-4 py-2 rounded-full brand-grad text-xs font-bold">+ إنشاء روم</button></div>`;
         return;
       }
-
       filtered.forEach(r => {
         const card = document.createElement("div");
-        card.className = "rounded-2xl overflow-hidden glass border border-white/10 flex flex-col cursor-pointer active:scale-[0.98] transition hover:border-purple-500/50";
-        card.innerHTML = `
-          <div class="h-24 p-2.5 flex flex-col justify-between relative" style="background: linear-gradient(135deg, #251a4d, #111834);">
-            <div class="flex items-center justify-between text-[10px]">
-              <span class="px-2 py-0.5 rounded-full bg-black/40 border border-white/10 font-bold">${esc(r.tag || r.category)}</span>
-              <span class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 text-emerald-300 font-bold">
-                <span class="live-dot"></span> ${r.count}
-              </span>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-xl">${esc(r.icon)}</div>
-              ${r.locked ? `<span class="text-xs bg-black/50 px-1.5 py-0.5 rounded">🔒</span>` : ""}
-            </div>
-          </div>
-          <div class="p-2.5">
-            <h3 class="text-xs font-extrabold truncate mb-1">${esc(r.title)}</h3>
-            <div class="flex items-center justify-between text-[10px] text-slate-400">
-              <span>${esc(r.host.name)}</span>
-              <span>🎙️ ${r.seats.filter(Boolean).length + 1}/9</span>
-            </div>
-          </div>
-        `;
+        card.className = "rounded-2xl overflow-hidden glass border border-white/10 cursor-pointer";
+        card.innerHTML = `<div class="h-24 p-2.5 flex flex-col justify-between" style="background:linear-gradient(135deg,#251a4d,#111834)"><div class="flex justify-between text-[10px]"><span>${esc(r.category)}</span><span class="flex items-center gap-1 text-emerald-300"><span class="live-dot"></span>${r.count}</span></div><div class="text-xl">${esc(r.icon)}</div></div><div class="p-2.5"><div class="text-xs font-extrabold truncate">${esc(r.title)}</div><div class="text-[10px] text-slate-400 mt-1">${esc(r.host.name)}</div></div>`;
         card.onclick = () => enterRoom(r.id);
         box.appendChild(card);
       });
     }
-
     $("roomSearch").addEventListener("input", renderRooms);
 
-    // =========================================================================
-    // CREATE ROOM
-    // =========================================================================
     function openCreateRoom() {
-      $("newRoomTitle").value = "";
-      $("newRoomPin").value = "";
-      const grid = $("newRoomIcons");
-      grid.innerHTML = "";
+      $("newRoomTitle").value = ""; $("newRoomPin").value = "";
+      const grid = $("newRoomIcons"); grid.innerHTML = "";
       ROOM_ICONS.forEach(ic => {
-        const b = document.createElement("button");
-        b.type = "button";
+        const b = document.createElement("button"); b.type = "button";
         b.className = `aspect-square rounded-xl flex items-center justify-center text-xl border ${selectedRoomIcon === ic ? "border-purple-400 bg-purple-500/20" : "border-white/10 bg-[#0c1022]"}`;
-        b.textContent = ic;
-        b.onclick = () => { selectedRoomIcon = ic; openCreateRoom(); };
+        b.textContent = ic; b.onclick = () => { selectedRoomIcon = ic; openCreateRoom(); };
         grid.appendChild(b);
       });
       openOverlay("createRoomOverlay");
@@ -1165,149 +862,76 @@
 
     async function confirmCreateRoom() {
       const title = $("newRoomTitle").value.trim();
-      if (!title) return showToast("أدخل اسم الروم أولاً");
+      if (!title) return showToast("أدخل اسم الروم");
       const category = $("newRoomCategory").value;
-      const pin = $("newRoomPin").value.trim();
       const emptySeats = Array(8).fill(null);
-
-      let roomObj = null;
+      let roomObj;
       if (sb) {
         const res = await createRoomDb(title, category, state.user.name, emptySeats);
-        if (!res || !res.room) {
-          return showToast(res?.error?.message || "تعذر إنشاء الروم في قاعدة البيانات");
-        }
-        roomObj = res.room;
-        roomObj.icon = selectedRoomIcon;
-        roomObj.locked = Boolean(pin);
-        roomObj.host = { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame };
+        if (!res.room) return showToast("تعذر إنشاء الروم");
+        roomObj = res.room; roomObj.icon = selectedRoomIcon;
       } else {
-        roomObj = {
-          id: "r" + Date.now(), title, category, tag: category, icon: selectedRoomIcon,
-          count: 1, locked: Boolean(pin),
-          host: { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame },
-          seats: emptySeats
-        };
+        roomObj = { id: "r" + Date.now(), title, category, tag: category, icon: selectedRoomIcon, count: 1, host: { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame }, seats: emptySeats };
       }
-
-      state.rooms.unshift(roomObj);
-      saveState();
-      closeOverlay("createRoomOverlay");
-      renderRooms();
-      enterRoom(roomObj.id);
+      state.rooms.unshift(roomObj); saveState(); closeOverlay("createRoomOverlay"); renderRooms(); enterRoom(roomObj.id);
     }
 
-    // =========================================================================
-    // ROOM VIEW
-    // =========================================================================
     async function enterRoom(roomId) {
       unlockAudioOnGesture();
       activeRoom = state.rooms.find(r => String(r.id) === String(roomId));
       if (!activeRoom) return;
       activeRoom.seats = normalizeSeats(activeRoom.seats);
-      mySeatIndex = -1;
-      seatBusy = false;
-      mutedSeats.clear();
-      seenMessageIds.clear();
-      stopMic();
-
-      $("activeRoomIcon").textContent = activeRoom.icon;
-      $("activeRoomTitle").textContent = activeRoom.title;
-      $("activeRoomCount").textContent = activeRoom.count;
-      $("activeRoomCat").textContent = activeRoom.category;
-      updateFollowBtn();
-
-      $("roomChatBox").innerHTML = "";
-      addRoomSys(`مرحباً بك في "${activeRoom.title}" على توب لايف (Top Live) 🎉`);
-      renderStage();
-      $("roomView").classList.add("active");
-
+      mySeatIndex = -1; seatBusy = false; mutedSeats.clear(); seenMessageIds.clear(); stopMic();
+      $("activeRoomIcon").textContent = activeRoom.icon; $("activeRoomTitle").textContent = activeRoom.title;
+      $("activeRoomCount").textContent = activeRoom.count; $("activeRoomCat").textContent = activeRoom.category;
+      updateFollowBtn(); $("roomChatBox").innerHTML = "";
+      addRoomSys(`مرحباً بك في "${activeRoom.title}" 🎉`);
+      renderStage(); $("roomView").classList.add("active");
       if (sb) {
         const oldMsgs = await fetchMessagesDb(activeRoom.id);
-        oldMsgs.forEach(m => {
-          seenMessageIds.add(m.id);
-          const giftInfo = extractGiftInfo(m.text);
-          addRoomMsg(m.sender_name, m.text, m.sender_avatar || "👤", 1, giftInfo.isGift);
-        });
+        oldMsgs.forEach(m => { seenMessageIds.add(m.id); addRoomMsg(m.sender_name, m.text, m.sender_avatar || "👤", 1, extractGiftInfo(m.text).isGift); });
         subscribeRoomRealtime(activeRoom.id);
       }
     }
 
     async function leaveRoom() {
       sendVoiceSignal({ type: "bye" });
-      if (mySeatIndex !== -1 && activeRoom) {
-        activeRoom.seats[mySeatIndex] = null;
-        await updateSeatsDb(activeRoom.id, activeRoom.seats);
+      if (mySeatIndex !== -1 && activeRoom && sb) {
+        const { data } = await sb.rpc("claim_seat", { p_room_id: activeRoom.id, p_seat_index: mySeatIndex, p_user_name: state.user.name, p_occupant: null });
+        if (data) activeRoom.seats = normalizeSeats(data);
       }
-      unsubscribeRoomRealtime();
-      stopMic();
-      activeRoom = null;
-      mySeatIndex = -1;
-      seatBusy = false;
-      $("emojiBar").classList.add("hidden");
-      $("roomView").classList.remove("active");
-      await syncRoomsFromDb();
-      renderRooms();
+      unsubscribeRoomRealtime(); stopMic(); activeRoom = null; mySeatIndex = -1; seatBusy = false;
+      $("emojiBar").classList.add("hidden"); $("roomView").classList.remove("active"); await syncRoomsFromDb();
     }
 
     function updateFollowBtn() {
       const btn = $("followRoomBtn");
       const followed = activeRoom && state.user.followedRooms.includes(activeRoom.id);
       btn.textContent = followed ? "✓ متابَع" : "+ متابعة";
-      btn.className = followed
-        ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shrink-0"
-        : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-500/20 border border-pink-500/40 text-pink-300 shrink-0";
+      btn.className = followed ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shrink-0" : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-500/20 border border-pink-500/40 text-pink-300 shrink-0";
     }
-
     function toggleFollowRoom() {
       if (!activeRoom) return;
       const idx = state.user.followedRooms.indexOf(activeRoom.id);
-      if (idx === -1) { state.user.followedRooms.push(activeRoom.id); showToast("تمت متابعة الروم"); }
-      else { state.user.followedRooms.splice(idx, 1); showToast("تم إلغاء المتابعة"); }
+      if (idx === -1) state.user.followedRooms.push(activeRoom.id); else state.user.followedRooms.splice(idx, 1);
       saveState(); updateFollowBtn(); syncAllUserUI();
     }
 
     function renderStage() {
       if (!activeRoom) return;
       const h = activeRoom.host;
-      $("hostSeatContainer").innerHTML = `
-        <div class="flex flex-col items-center cursor-pointer" onclick='openSeatAction(${JSON.stringify(h).replace(/'/g, "&#39;")})'>
-          <div class="relative">
-            <div class="w-16 h-16 rounded-full bg-[#1f274d] flex items-center justify-center text-2xl overflow-hidden ${h.frame || "frame-gold"} speaking-ring">
-              ${renderAvatar(h.avatar)}
-            </div>
-            <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full gold-grad text-slate-950 text-[9px] font-black shadow">المضيف</span>
-          </div>
-          <div class="text-xs font-extrabold mt-2 flex items-center gap-1">
-            <span>${esc(h.name)}</span>
-            <span class="text-[9px] px-1.5 rounded bg-purple-500/30 text-purple-200">Lv.${h.level}</span>
-          </div>
-        </div>
-      `;
-
-      const grid = $("seatsGrid");
-      grid.innerHTML = "";
+      $("hostSeatContainer").innerHTML = `<div class="flex flex-col items-center"><div class="relative"><div class="w-16 h-16 rounded-full bg-[#1f274d] flex items-center justify-center text-2xl overflow-hidden ${h.frame || "frame-gold"} speaking-ring">${renderAvatar(h.avatar)}</div><span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full gold-grad text-slate-950 text-[9px] font-black">المضيف</span></div><div class="text-xs font-extrabold mt-2">${esc(h.name)}</div></div>`;
+      const grid = $("seatsGrid"); grid.innerHTML = "";
       activeRoom.seats.forEach((p, idx) => {
         const isMe = idx === mySeatIndex;
         const isMutedLocal = mutedSeats.has(idx);
         const seat = document.createElement("div");
-        seat.className = "flex flex-col items-center gap-1 cursor-pointer select-none";
+        seat.className = "flex flex-col items-center gap-1 cursor-pointer";
         if (p) {
-          seat.innerHTML = `
-            <div class="relative">
-              <div class="w-[52px] h-[52px] rounded-full bg-[#1c2445] flex items-center justify-center text-xl overflow-hidden ${p.frame || "frame-none"} ${isMe && micEnabled ? "speaking-ring" : ""}">
-                ${renderAvatar(p.avatar)}
-              </div>
-              <span class="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full bg-[#0d1226] border border-white/15 flex items-center justify-center text-[10px]">
-                ${isMe ? (micEnabled ? "🎙️" : "🔇") : (isMutedLocal ? "🔇" : "🎙️")}
-              </span>
-            </div>
-            <div class="text-[11px] font-bold text-white truncate max-w-[68px]">${esc(p.name)}</div>
-          `;
+          const ring = isMe && micEnabled && localSpeaking ? "speaking-ring" : "";
+          seat.innerHTML = `<div class="relative"><div class="w-[52px] h-[52px] rounded-full bg-[#1c2445] flex items-center justify-center text-xl overflow-hidden ${p.frame || "frame-none"} ${ring}">${renderAvatar(p.avatar)}</div><span class="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full bg-[#0d1226] border border-white/15 flex items-center justify-center text-[10px]">${isMe ? (micEnabled ? "🎙️" : "🔇") : (isMutedLocal ? "🔇" : "🎙️")}</span></div><div class="text-[11px] font-bold truncate max-w-[68px]">${esc(p.name)}</div>`;
         } else {
-          seat.innerHTML = `
-            <div class="w-[52px] h-[52px] rounded-full bg-white/5 border border-dashed border-white/25 flex items-center justify-center text-slate-400 text-lg hover:border-purple-400 transition">+</div>
-            <div class="text-[10px] text-slate-400">مايك ${idx + 1}</div>
-          `;
+          seat.innerHTML = `<div class="w-[52px] h-[52px] rounded-full bg-white/5 border border-dashed border-white/25 flex items-center justify-center text-slate-400 text-lg">+</div><div class="text-[10px] text-slate-400">مايك ${idx + 1}</div>`;
         }
         seat.onclick = () => onSeatClick(idx);
         grid.appendChild(seat);
@@ -1317,65 +941,36 @@
     async function onSeatClick(idx) {
       if (!activeRoom || seatBusy) return;
       const occupant = activeRoom.seats[idx];
-
-      if (idx === mySeatIndex) {
-        seatBusy = true;
-        try {
-          activeRoom.seats[idx] = null;
-          mySeatIndex = -1;
-          stopMic();
-          renderStage();
-          await updateSeatsDb(activeRoom.id, activeRoom.seats);
-          await sendMessageDb(activeRoom.id, "النظام", "🔔", `${state.user.name} نزل من المايك`);
-        } finally {
-          seatBusy = false;
-        }
-        return;
-      }
-
-      if (occupant) { openSeatAction(occupant, idx); return; }
-
+      if (occupant && occupant.name !== state.user.name && idx !== mySeatIndex) { openSeatAction(occupant, idx); return; }
       seatBusy = true;
       try {
-        activeRoom.seats = activeRoom.seats.map((seat, i) =>
-          i !== idx && seat && seat.name === state.user.name ? null : seat
-        );
-        if (mySeatIndex !== -1 && mySeatIndex !== idx) {
-          activeRoom.seats[mySeatIndex] = null;
-        }
-        activeRoom.seats[idx] = {
+        const leaving = idx === mySeatIndex;
+        const payloadOccupant = leaving ? null : {
           name: state.user.name,
           avatar: typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar,
-          level: state.user.level,
-          frame: state.user.frame
+          level: state.user.level, frame: state.user.frame
         };
-        mySeatIndex = idx;
-        playTone(620, 0.1);
-        renderStage();
-        sendVoiceSignal({ type: "announce" });
-        await updateSeatsDb(activeRoom.id, activeRoom.seats);
-        await sendMessageDb(activeRoom.id, "النظام", "🎙️", `صعد ${state.user.name} على مايك رقم ${idx + 1}`);
-      } finally {
-        seatBusy = false;
-      }
+        if (sb) {
+          const { data, error } = await sb.rpc("claim_seat", { p_room_id: activeRoom.id, p_seat_index: idx, p_user_name: state.user.name, p_occupant: payloadOccupant });
+          if (error) return showToast("فشل تحديث المقعد");
+          activeRoom.seats = normalizeSeats(data);
+        } else {
+          activeRoom.seats = activeRoom.seats.map((s) => (s && s.name === state.user.name ? null : s));
+          activeRoom.seats[idx] = payloadOccupant;
+        }
+        if (leaving) { mySeatIndex = -1; stopMic(); renderStage(); await sendMessageDb(activeRoom.id, "النظام", "🔔", `${state.user.name} نزل من المايك`); }
+        else { mySeatIndex = idx; playTone(620, 0.1); renderStage(); sendVoiceSignal({ type: "announce" }); await sendMessageDb(activeRoom.id, "النظام", "🎙️", `صعد ${state.user.name} على مايك رقم ${idx + 1}`); }
+      } finally { seatBusy = false; }
     }
 
     function openSeatAction(person, seatIdx = -1) {
       $("saAvatar").className = `w-16 h-16 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden mb-2 ${person.frame || "frame-gold"}`;
-      $("saAvatar").innerHTML = renderAvatar(person.avatar);
-      $("saName").textContent = person.name;
-      $("saLevel").textContent = `المستوى Lv.${person.level || 1}`;
+      $("saAvatar").innerHTML = renderAvatar(person.avatar); $("saName").textContent = person.name; $("saLevel").textContent = `المستوى Lv.${person.level || 1}`;
       $("saGiftBtn").onclick = () => { closeOverlay("seatActionOverlay"); selectedGiftRecipient = person.name; openGiftSheet(); };
       $("saMuteBtn").textContent = (seatIdx !== -1 && mutedSeats.has(seatIdx)) ? "🔊 إلغاء الكتم المحلي" : "🔇 كتم صوته محلياً";
       $("saMuteBtn").onclick = () => {
-        if (seatIdx !== -1) {
-          if (mutedSeats.has(seatIdx)) mutedSeats.delete(seatIdx);
-          else mutedSeats.add(seatIdx);
-          applyRemoteMuteStates();
-          renderStage();
-        }
+        if (seatIdx !== -1) { mutedSeats.has(seatIdx) ? mutedSeats.delete(seatIdx) : mutedSeats.add(seatIdx); applyRemoteMuteStates(); renderStage(); }
         closeOverlay("seatActionOverlay");
-        showToast("تم تحديث الكتم المحلي");
       };
       openOverlay("seatActionOverlay");
     }
@@ -1386,262 +981,161 @@
       if (!micEnabled) {
         try {
           if (!micStream) {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error();
-            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            peerConnections.forEach(pc => {
-              micStream.getTracks().forEach(track => pc.addTrack(track, micStream));
+            const constraints = { audio: { ...(state.user.micDeviceId ? { deviceId: { exact: state.user.micDeviceId } } : {}), ...MIC_CONSTRAINTS.audio }, video: false };
+            micStream = await navigator.mediaDevices.getUserMedia(constraints);
+            peerConnections.forEach((pc) => {
+              const senders = pc.getSenders().map(s => s.track).filter(Boolean);
+              micStream.getTracks().forEach(track => { if (!senders.includes(track)) pc.addTrack(track, micStream); });
             });
           }
-          micStream.getAudioTracks().forEach(t => t.enabled = true);
-          micEnabled = true;
-          updateMicBtn();
-          renderStage();
+          micStream.getAudioTracks().forEach(t => { t.enabled = true; });
+          micEnabled = true; startSpeakingMeter(micStream); updateMicBtn(); renderStage();
           sendVoiceSignal({ type: "announce" });
-          showToast("تم تشغيل البث الصوتي الحي 🎙️");
-        } catch (e) {
-          showToast("تعذر الوصول للمايكروفون (تأكد من https والصلاحية)");
-        }
+          for (const [peerId, seatIdx] of peerSeatMap.entries()) await callPeer(peerId, seatIdx);
+          showToast("تم تشغيل صوت المايك 🎙️");
+        } catch (_) { showToast("تعذر تشغيل المايك"); }
       } else {
-        if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = false);
-        micEnabled = false;
-        updateMicBtn();
-        renderStage();
-        showToast("تم كتم المايكروفون");
+        if (micStream) micStream.getAudioTracks().forEach(t => { t.enabled = false; });
+        micEnabled = false; stopSpeakingMeter(); updateMicBtn(); renderStage();
       }
     }
 
     function stopMic() {
-      sendVoiceSignal({ type: "bye" });
+      sendVoiceSignal({ type: "bye" }); stopSpeakingMeter();
       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-      micEnabled = false;
-      updateMicBtn();
+      micEnabled = false; updateMicBtn();
     }
 
     function updateMicBtn() {
       const btn = $("micToggleBtn");
       btn.textContent = micEnabled ? "🎙️" : "🔇";
-      btn.className = micEnabled
-        ? "w-9 h-9 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-200 flex items-center justify-center text-sm shrink-0"
-        : "w-9 h-9 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 flex items-center justify-center text-sm shrink-0";
+      btn.className = micEnabled ? "w-9 h-9 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-200 flex items-center justify-center text-sm shrink-0" : "w-9 h-9 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 flex items-center justify-center text-sm shrink-0";
     }
 
     function addRoomMsg(sender, text, avatar = "👤", level = 1, isGift = false) {
-      const box = $("roomChatBox");
-      const row = document.createElement("div");
-      row.className = "flex items-start gap-2";
-      row.innerHTML = `
-        <div class="w-7 h-7 rounded-full bg-[#1c2445] border border-white/10 flex items-center justify-center text-xs overflow-hidden shrink-0 mt-0.5">${renderAvatar(avatar)}</div>
-        <div class="px-3 py-1.5 rounded-2xl text-xs leading-relaxed ${isGift ? "bg-amber-500/15 border border-amber-500/40 text-amber-100" : "bg-[#151c38]/85 border border-white/5 text-slate-100"}">
-          <span class="font-bold text-purple-300 ml-1">${esc(sender)}</span>
-          <span class="text-[9px] px-1 py-0.2 rounded bg-purple-500/25 text-purple-200 ml-1">Lv.${level}</span>
-          <span>${esc(text)}</span>
-        </div>
-      `;
-      box.appendChild(row);
-      box.scrollTop = box.scrollHeight;
+      const box = $("roomChatBox"); const row = document.createElement("div"); row.className = "flex items-start gap-2";
+      row.innerHTML = `<div class="w-7 h-7 rounded-full bg-[#1c2445] flex items-center justify-center text-xs overflow-hidden shrink-0">${renderAvatar(avatar)}</div><div class="px-3 py-1.5 rounded-2xl text-xs ${isGift ? "bg-amber-500/15 border border-amber-500/40 text-amber-100" : "bg-[#151c38]/85 border border-white/5"}"><span class="font-bold text-purple-300 ml-1">${esc(sender)}</span><span>${esc(text)}</span></div>`;
+      box.appendChild(row); box.scrollTop = box.scrollHeight;
     }
-
     function addRoomSys(text) {
-      const box = $("roomChatBox");
-      const div = document.createElement("div");
-      div.className = "mx-auto px-3 py-1 rounded-full bg-white/10 text-[11px] text-amber-200 font-semibold text-center";
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      const box = $("roomChatBox"); const div = document.createElement("div");
+      div.className = "mx-auto px-3 py-1 rounded-full bg-white/10 text-[11px] text-amber-200 text-center"; div.textContent = text;
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
     }
 
     $("roomChatForm").onsubmit = async (e) => {
-      e.preventDefault();
-      unlockAudioOnGesture();
-      const text = $("roomChatInput").value.trim();
-      if (!text || !activeRoom) return;
+      e.preventDefault(); unlockAudioOnGesture();
+      const text = $("roomChatInput").value.trim(); if (!text || !activeRoom) return;
       const safeAvatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
-      $("roomChatInput").value = "";
-      $("emojiBar").classList.add("hidden");
-      if (sb) {
-        const ok = await sendMessageDb(activeRoom.id, state.user.name, safeAvatar, text);
-        if (!ok) addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
-      } else {
-        addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
-      }
+      $("roomChatInput").value = ""; $("emojiBar").classList.add("hidden");
+      if (sb) await sendMessageDb(activeRoom.id, state.user.name, safeAvatar, text);
+      else addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
     };
 
     function toggleEmojiBar() {
       const bar = $("emojiBar");
-      if (!bar.innerHTML) {
-        EMOJIS.forEach(em => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "text-xl hover:scale-125 transition";
-          b.textContent = em;
-          b.onclick = () => { $("roomChatInput").value += em; $("roomChatInput").focus(); };
-          bar.appendChild(b);
-        });
-      }
+      if (!bar.innerHTML) EMOJIS.forEach(em => { const b = document.createElement("button"); b.type = "button"; b.className = "text-xl"; b.textContent = em; b.onclick = () => { $("roomChatInput").value += em; }; bar.appendChild(b); });
       bar.classList.toggle("hidden");
     }
 
-    // =========================================================================
-    // GIFTS SYSTEM
-    // =========================================================================
     function openGiftSheet() {
-      unlockAudioOnGesture();
-      if (!activeRoom) return;
-      const recBox = $("giftRecipients");
-      recBox.innerHTML = "";
-      const recipients = ["الجميع", activeRoom.host.name, ...activeRoom.seats.filter(Boolean).map(s => s.name)];
-      const unique = [...new Set(recipients)];
-      if (!unique.includes(selectedGiftRecipient)) selectedGiftRecipient = "الجميع";
-      unique.forEach(name => {
+      unlockAudioOnGesture(); if (!activeRoom) return;
+      const recBox = $("giftRecipients"); recBox.innerHTML = "";
+      [...new Set(["الجميع", activeRoom.host.name, ...activeRoom.seats.filter(Boolean).map(s => s.name)])].forEach(name => {
         const b = document.createElement("button");
-        const active = name === selectedGiftRecipient;
-        b.className = active ? "px-3 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0" : "px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-semibold shrink-0";
-        b.textContent = name;
-        b.onclick = () => { selectedGiftRecipient = name; openGiftSheet(); };
-        recBox.appendChild(b);
+        b.className = name === selectedGiftRecipient ? "px-3 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0" : "px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs shrink-0";
+        b.textContent = name; b.onclick = () => { selectedGiftRecipient = name; openGiftSheet(); }; recBox.appendChild(b);
       });
-
-      const grid = $("giftsGrid");
-      grid.innerHTML = "";
+      const grid = $("giftsGrid"); grid.innerHTML = "";
       GIFTS.forEach(g => {
         const card = document.createElement("button");
-        card.className = "p-2.5 rounded-2xl bg-[#161e3d] border border-white/10 hover:border-amber-400/70 flex flex-col items-center gap-1 active:scale-95 transition";
-        card.innerHTML = `<div class="text-3xl">${g.icon}</div><div class="text-[11px] font-bold text-white">${g.name}</div><div class="text-[10px] font-bold text-amber-300">🪙 ${g.price}</div>`;
-        card.onclick = () => sendGift(g);
-        grid.appendChild(card);
+        card.className = "p-2.5 rounded-2xl bg-[#161e3d] border border-white/10 flex flex-col items-center gap-1";
+        card.innerHTML = `<div class="text-3xl">${g.icon}</div><div class="text-[11px] font-bold">${g.name}</div><div class="text-[10px] text-amber-300">🪙 ${g.price}</div>`;
+        card.onclick = () => sendGift(g); grid.appendChild(card);
       });
-      syncAllUserUI();
-      openOverlay("giftOverlay");
+      syncAllUserUI(); openOverlay("giftOverlay");
     }
 
     async function sendGift(gift) {
       unlockAudioOnGesture();
-      if (state.user.coins < gift.price) { closeOverlay("giftOverlay"); return showToast("رصيدك غير كافٍ، اشحن عملات من المتجر"); }
-      state.user.coins -= gift.price;
-      state.user.giftsSent += 1;
-      addXp(gift.xp);
-      closeOverlay("giftOverlay");
-      playGiftSound(gift.icon);
-      triggerGiftAnimation(state.user.name, selectedGiftRecipient, gift.name, gift.icon);
+      if (state.user.coins < gift.price) { closeOverlay("giftOverlay"); return showToast("رصيدك غير كافٍ"); }
+      state.user.coins -= gift.price; state.user.giftsSent += 1; addXp(gift.xp); closeOverlay("giftOverlay");
+      playGiftSound(gift.icon); triggerGiftAnimation(state.user.name, selectedGiftRecipient, gift.name, gift.icon);
       const giftText = `أرسل ${gift.icon} ${gift.name} إلى ${selectedGiftRecipient}!`;
       if (sb && activeRoom) {
         const safeAvatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
-        const ok = await sendMessageDb(activeRoom.id, state.user.name, safeAvatar, giftText);
-        if (!ok) addRoomMsg(state.user.name, giftText, state.user.avatar, state.user.level, true);
-      } else {
-        addRoomMsg(state.user.name, giftText, state.user.avatar, state.user.level, true);
-      }
-      saveState();
-      syncAllUserUI();
+        await sendMessageDb(activeRoom.id, state.user.name, safeAvatar, giftText);
+      } else addRoomMsg(state.user.name, giftText, state.user.avatar, state.user.level, true);
+      saveState(); syncAllUserUI();
     }
 
-    // =========================================================================
-    // STORE, DM, SETTINGS & INIT
-    // =========================================================================
     function renderStore() {
-      const packBox = $("coinPackages");
-      packBox.innerHTML = "";
+      const packBox = $("coinPackages"); packBox.innerHTML = "";
       COIN_PACKS.forEach(p => {
-        const b = document.createElement("button");
-        b.className = "p-3 rounded-2xl glass border border-white/10 hover:border-amber-400/60 text-right flex flex-col gap-1 active:scale-95 transition";
-        b.innerHTML = `<span class="self-start text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${p.bonus}</span><div class="text-lg font-black text-amber-400 mt-1">🪙 ${p.coins.toLocaleString("en-US")}</div><div class="mt-1 py-1 rounded-xl gold-grad text-slate-950 text-center text-xs font-black">${p.price} (تجريبي)</div>`;
-        b.onclick = () => { state.user.coins += p.coins; saveState(); syncAllUserUI(); playTone(700, 0.15); showToast(`تم شحن +${p.coins.toLocaleString("en-US")} عملة بنجاح!`); };
+        const b = document.createElement("button"); b.className = "p-3 rounded-2xl glass text-right";
+        b.innerHTML = `<div class="text-lg font-black text-amber-400">🪙 ${p.coins.toLocaleString("en-US")}</div><div class="mt-2 py-1 rounded-xl gold-grad text-slate-950 text-center text-xs font-black">${p.price}</div>`;
+        b.onclick = () => { state.user.coins += p.coins; saveState(); syncAllUserUI(); showToast(`+${p.coins}`); };
         packBox.appendChild(b);
       });
-
-      const frameBox = $("framesStore");
-      frameBox.innerHTML = "";
+      const frameBox = $("framesStore"); frameBox.innerHTML = "";
       FRAMES.forEach(f => {
-        const owned = state.user.ownedFrames.includes(f.id);
-        const equipped = state.user.frame === f.id;
-        const card = document.createElement("button");
-        card.className = `p-3 rounded-2xl glass border text-center flex flex-col items-center gap-2 transition ${equipped ? "border-emerald-400" : "border-white/10"}`;
-        card.innerHTML = `<div class="w-12 h-12 rounded-full bg-[#1c2445] flex items-center justify-center text-xl ${f.id}">${renderAvatar(state.user.avatar)}</div><div class="text-xs font-bold">${f.name}</div><div class="w-full py-1 rounded-lg text-[11px] font-bold ${equipped ? "bg-emerald-500/20 text-emerald-300" : (owned ? "bg-purple-500/25 text-purple-200" : "gold-grad text-slate-950")}">${equipped ? "مُفعّل ✓" : (owned ? "تفعيل" : `🪙 ${f.price}`)}</div>`;
+        const owned = state.user.ownedFrames.includes(f.id); const equipped = state.user.frame === f.id;
+        const card = document.createElement("button"); card.className = "p-3 rounded-2xl glass flex flex-col items-center gap-2";
+        card.innerHTML = `<div class="w-12 h-12 rounded-full bg-[#1c2445] flex items-center justify-center text-xl ${f.id}">${renderAvatar(state.user.avatar)}</div><div class="text-xs font-bold">${f.name}</div><div class="text-[11px] text-amber-300">${equipped ? "مُفعّل ✓" : (owned ? "تفعيل" : `🪙 ${f.price}`)}</div>`;
         card.onclick = () => {
-          if (owned) { state.user.frame = f.id; showToast(`تم تفعيل ${f.name}`); }
-          else if (state.user.coins >= f.price) { state.user.coins -= f.price; state.user.ownedFrames.push(f.id); state.user.frame = f.id; showToast(`تم شراء وتفعيل ${f.name}!`); }
-          else return showToast("رصيدك غير كافٍ لشراء الإطار");
+          if (owned) state.user.frame = f.id;
+          else if (state.user.coins >= f.price) { state.user.coins -= f.price; state.user.ownedFrames.push(f.id); state.user.frame = f.id; }
+          else return showToast("رصيدك غير كافٍ");
           saveState(); syncAllUserUI(); renderStore();
         };
         frameBox.appendChild(card);
       });
     }
+    function addFreeCoins() { state.user.coins += 1000; saveState(); syncAllUserUI(); showToast("+1,000 عملة"); }
+    function renderConversations() { $("conversationsList").innerHTML = `<div class="text-center py-20 text-xs text-slate-400">لا توجد محادثات بعد</div>`; }
+    function closeDm() { $("dmView").classList.remove("active"); }
 
-    function addFreeCoins() { state.user.coins += 1000; saveState(); syncAllUserUI(); playTone(680, 0.14); showToast("تمت إضافة +1,000 عملة تجريبية 🪙"); }
-
-    function renderConversations() {
-      const list = $("conversationsList");
-      list.innerHTML = "";
-      if (!state.conversations.length) {
-        list.innerHTML = `<div class="flex flex-col items-center justify-center text-center py-20 px-6"><div class="w-16 h-16 rounded-2xl bg-[#141a33] border border-white/10 flex items-center justify-center text-3xl mb-3">💬</div><h3 class="text-sm font-extrabold text-white mb-1">لا توجد محادثات بعد</h3><p class="text-xs text-slate-400 leading-relaxed max-w-[240px]">ستظهر هنا رسائلك الخاصة عند التواصل مع مستخدمين حقيقيين داخل توب لايف (Top Live).</p></div>`;
-        return;
-      }
-      state.conversations.forEach(c => {
-        const last = c.messages[c.messages.length - 1];
-        const row = document.createElement("div");
-        row.className = "px-4 py-3 flex items-center gap-3 hover:bg-white/5 cursor-pointer transition";
-        row.innerHTML = `<div class="w-12 h-12 rounded-full bg-[#1c2445] border border-white/10 flex items-center justify-center text-2xl shrink-0">${esc(c.avatar)}</div><div class="flex-1 min-w-0"><div class="flex items-center justify-between"><span class="text-sm font-bold">${esc(c.name)}</span><span class="text-[10px] text-slate-400">${esc(c.time)}</span></div><div class="text-xs text-slate-400 truncate mt-0.5">${esc(last ? last.text : "")}</div></div>`;
-        row.onclick = () => openDm(c.id);
-        list.appendChild(row);
-      });
-    }
-
-    function openDm(id) { activeDmId = id; const c = state.conversations.find(x => x.id === id); if (!c) return; c.unread = 0; $("dmAvatar").textContent = c.avatar; $("dmName").textContent = c.name; renderDmMessages(c); $("dmView").classList.add("active"); }
-    function closeDm() { activeDmId = null; $("dmView").classList.remove("active"); renderConversations(); }
-    function renderDmMessages(c) { const box = $("dmMessages"); box.innerHTML = ""; c.messages.forEach(m => { const d = document.createElement("div"); d.className = `max-w-[78%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${m.me ? "mr-auto brand-grad text-white" : "ml-auto bg-[#161d38] border border-white/10 text-slate-100"}`; d.textContent = m.text; box.appendChild(d); }); box.scrollTop = box.scrollHeight; }
-    $("dmForm").onsubmit = (e) => { e.preventDefault(); const text = $("dmInput").value.trim(); if (!text || !activeDmId) return; const c = state.conversations.find(x => x.id === activeDmId); c.messages.push({ me: true, text }); c.time = "الآن"; $("dmInput").value = ""; renderDmMessages(c); saveState(); };
-
-    function openSettings() {
+    async function openSettings() {
       tempAvatar = state.user.avatar;
       $("setAvatarPreview").className = `w-20 h-20 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden mb-2 ${state.user.frame}`;
       $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar);
-      $("setName").value = state.user.name;
-      $("setBio").value = state.user.bio;
-      $("setSound").checked = state.user.sound;
-      const grid = $("setPresetAvatars");
-      grid.innerHTML = "";
+      $("setName").value = state.user.name; $("setBio").value = state.user.bio; $("setSound").checked = state.user.sound;
+      const grid = $("setPresetAvatars"); grid.innerHTML = "";
       PRESET_AVATARS.forEach(em => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `aspect-square rounded-full bg-[#161d38] flex items-center justify-center text-lg border-2 ${tempAvatar === em ? "border-emerald-400" : "border-transparent"}`;
-        b.textContent = em;
-        b.onclick = () => { tempAvatar = em; $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar); openSettings(); };
-        grid.appendChild(b);
+        const b = document.createElement("button"); b.type = "button"; b.className = "aspect-square rounded-full bg-[#161d38] text-lg"; b.textContent = em;
+        b.onclick = () => { tempAvatar = em; $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar); }; grid.appendChild(b);
       });
+      const sel = $("setMicDevice"); sel.innerHTML = `<option value="">المايكروفون الافتراضي</option>`;
+      try {
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        devs.filter(d => d.kind === "audioinput").forEach((d, i) => {
+          const opt = document.createElement("option"); opt.value = d.deviceId; opt.textContent = d.label || `مايك ${i + 1}`;
+          if (d.deviceId === state.user.micDeviceId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      } catch (_) {}
       openOverlay("settingsOverlay");
     }
 
     $("setAvatarFile").onchange = (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => { tempAvatar = ev.target.result; $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar); };
-      reader.readAsDataURL(file);
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => { tempAvatar = ev.target.result; $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar); }; r.readAsDataURL(f);
     };
 
     async function saveSettings() {
-      const name = $("setName").value.trim();
-      if (name) state.user.name = name;
-      state.user.avatar = tempAvatar;
-      state.user.bio = $("setBio").value.trim();
-      state.user.sound = $("setSound").checked;
+      const name = $("setName").value.trim(); if (name) state.user.name = name;
+      state.user.avatar = tempAvatar; state.user.bio = $("setBio").value.trim(); state.user.sound = $("setSound").checked;
+      const nextMicId = $("setMicDevice").value;
+      const micChanged = nextMicId !== state.user.micDeviceId;
+      state.user.micDeviceId = nextMicId;
       saveState(); syncAllUserUI();
-      if (activeRoom && mySeatIndex !== -1) {
-        activeRoom.seats[mySeatIndex].name = state.user.name;
-        activeRoom.seats[mySeatIndex].avatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
-        renderStage();
-        await updateSeatsDb(activeRoom.id, activeRoom.seats);
+      if (micChanged && micEnabled) {
+        try { await switchMicrophone(nextMicId || null); } catch (_) { showToast("تعذر تبديل المايك"); }
       }
-      closeOverlay("settingsOverlay");
-      showToast("تم حفظ إعدادات الحساب ✓");
+      closeOverlay("settingsOverlay"); showToast("تم الحفظ ✓");
     }
 
-    syncAllUserUI();
-    renderCategories();
-    renderRooms();
-    renderConversations();
-    syncRoomsFromDb();
-    subscribeLobbyRealtime();
+    syncAllUserUI(); renderCategories(); renderRooms(); renderConversations(); syncRoomsFromDb(); subscribeLobbyRealtime();
   </script>
 </body>
 </html>
