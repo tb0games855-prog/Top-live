@@ -630,7 +630,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     function playTone(freq = 540, dur = 0.12) {
@@ -694,7 +694,7 @@
     }
 
     async function createRoomDb(title, category, hostName, seats) {
-      if (!sb) return null;
+      if (!sb) return { error: { message: "عميل Supabase غير مهيأ" } };
       const { data, error } = await sb
         .from("rooms")
         .insert({ title, category, host_name: hostName, seats })
@@ -702,9 +702,9 @@
         .single();
       if (error) {
         console.error("createRoomDb:", error);
-        return null;
+        return { error };
       }
-      return mapDbRoom(data);
+      return { room: mapDbRoom(data) };
     }
 
     async function updateSeatsDb(roomId, seats) {
@@ -963,8 +963,12 @@
 
       let roomObj = null;
       if (sb) {
-        roomObj = await createRoomDb(title, category, state.user.name, emptySeats);
-        if (!roomObj) return showToast("تعذر إنشاء الروم في قاعدة البيانات");
+        const res = await createRoomDb(title, category, state.user.name, emptySeats);
+        if (!res || !res.room) {
+          const msg = res?.error?.message || "تعذر إنشاء الروم في قاعدة البيانات";
+          return showToast(msg);
+        }
+        roomObj = res.room;
         roomObj.icon = selectedRoomIcon;
         roomObj.locked = Boolean(pin);
         roomObj.host = { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame };
