@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#070913" />
   <title>Top Live • توب لايف | رومات صوتية وشات</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -43,7 +44,6 @@
       align-items: center;
     }
 
-    /* Phone Frame on Desktop */
     .app-shell {
       width: 100%;
       max-width: 460px;
@@ -64,12 +64,10 @@
       }
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
 
-    /* Views */
     .view { display: none; flex-direction: column; flex: 1; min-height: 0; }
     .view.active { display: flex; animation: fadeSlide 0.22s ease-out; }
     @keyframes fadeSlide {
@@ -77,7 +75,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Glass Cards & Glows */
     .glass {
       background: rgba(20, 26, 51, 0.75);
       backdrop-filter: blur(12px);
@@ -88,14 +85,9 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-grad {
-      background: linear-gradient(135deg, #8b5cf6, #d946ef);
-    }
-    .gold-grad {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-    }
+    .brand-grad { background: linear-gradient(135deg, #8b5cf6, #d946ef); }
+    .gold-grad { background: linear-gradient(135deg, #f59e0b, #d97706); }
 
-    /* Avatar Frames */
     .frame-none { border: 2px solid rgba(255, 255, 255, 0.18); }
     .frame-gold {
       border: 2.5px solid #f59e0b;
@@ -110,27 +102,20 @@
       box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
     }
 
-    /* Speaking Animation */
-    .speaking-ring {
-      animation: speakPulse 1.3s infinite ease-in-out;
-    }
+    .speaking-ring { animation: speakPulse 1.3s infinite ease-in-out; }
     @keyframes speakPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7), 0 0 14px rgba(16, 185, 129, 0.5); }
       50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0), 0 0 22px rgba(16, 185, 129, 0.75); }
     }
 
-    /* Gift Floating Animation */
     @keyframes giftPop {
       0% { opacity: 0; transform: translate(-50%, -35%) scale(0.4); }
       20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
       75% { opacity: 1; transform: translate(-50%, -56%) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -75%) scale(1.25); }
     }
-    .gift-anim {
-      animation: giftPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+    .gift-anim { animation: giftPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    /* Bottom Sheet & Modal */
     .overlay {
       position: absolute;
       inset: 0;
@@ -161,7 +146,6 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    /* Toast */
     .toast {
       position: absolute;
       top: 16px;
@@ -183,7 +167,6 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
 
-    /* Live Dot */
     .live-dot {
       width: 6px; height: 6px; border-radius: 50%; background: #10b981;
       animation: blink 1.4s infinite;
@@ -193,7 +176,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Room background ambient */
     .room-bg {
       background:
         radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.32), transparent 55%),
@@ -204,18 +186,14 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Toast Notification -->
     <div id="toast" class="toast">تم التنفيذ</div>
-
-    <!-- Gift Animation Stage -->
     <div id="giftStage" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
 
     <!-- ==================== 1. MAIN TABS WRAPPER ==================== -->
     <div id="mainAppView" class="flex flex-col flex-1 min-h-0">
 
-      <!-- TAB: ROOMS (HOME) -->
+      <!-- TAB: ROOMS -->
       <section id="tab-rooms" class="view active">
-        <!-- Header -->
         <header class="px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90 backdrop-blur">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl brand-grad flex items-center justify-center text-lg shadow-lg shadow-purple-600/30">🎙️</div>
@@ -233,7 +211,6 @@
           </div>
         </header>
 
-        <!-- Search & Create -->
         <div class="px-4 pt-3 pb-2 flex items-center gap-2">
           <div class="relative flex-1">
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
@@ -245,14 +222,11 @@
           </button>
         </div>
 
-        <!-- Categories -->
         <div id="categoryBar" class="px-4 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
-
-        <!-- Rooms Grid -->
         <div id="roomsContainer" class="flex-1 overflow-y-auto px-4 pt-2 pb-4 grid grid-cols-2 gap-3 content-start"></div>
       </section>
 
-      <!-- TAB: STORE / RECHARGE -->
+      <!-- TAB: STORE -->
       <section id="tab-store" class="view">
         <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90">
           <h2 class="text-base font-extrabold">🛒 المتجر والشحن</h2>
@@ -261,7 +235,6 @@
           </div>
         </header>
         <div class="flex-1 overflow-y-auto p-4 space-y-5">
-          <!-- Recharge Banner -->
           <div class="rounded-2xl p-4 gold-grad text-slate-950 relative overflow-hidden shadow-lg shadow-amber-600/20">
             <div class="relative z-10">
               <div class="text-xs font-bold opacity-80">رصيدك الحالي من العملات</div>
@@ -271,13 +244,11 @@
             <div class="absolute -left-3 -bottom-4 text-7xl opacity-20">👑</div>
           </div>
 
-          <!-- Coin Packages -->
           <div>
             <h3 class="text-sm font-bold mb-2.5 flex items-center gap-1.5"><span>🪙</span> باقات شحن العملات</h3>
             <div id="coinPackages" class="grid grid-cols-2 gap-2.5"></div>
           </div>
 
-          <!-- VIP Avatar Frames -->
           <div>
             <h3 class="text-sm font-bold mb-2.5 flex items-center gap-1.5"><span>✨</span> إطارات الأفاتار VIP</h3>
             <div id="framesStore" class="grid grid-cols-2 gap-2.5"></div>
@@ -303,7 +274,6 @@
           </button>
         </header>
         <div class="flex-1 overflow-y-auto p-4 space-y-4">
-          <!-- Profile Hero Card -->
           <div class="rounded-2xl p-5 glass relative overflow-hidden text-center">
             <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-purple-600/30 to-transparent"></div>
             <div class="relative z-10 flex flex-col items-center">
@@ -314,7 +284,6 @@
               </div>
               <div class="text-xs text-slate-400 mt-0.5">ID: <span id="profileId" class="font-mono text-slate-300">849201</span></div>
               <p id="profileBio" class="text-xs text-slate-300 mt-2 max-w-[260px] leading-relaxed">أهلاً بكم في توب لايف (Top Live) ✨</p>
-              <!-- XP Progress -->
               <div class="w-full mt-4 bg-[#0b0f20] rounded-xl p-3 border border-white/5">
                 <div class="flex justify-between text-[11px] font-bold mb-1.5">
                   <span class="text-purple-300">تقدم المستوى</span>
@@ -327,7 +296,6 @@
             </div>
           </div>
 
-          <!-- Stats Row -->
           <div class="grid grid-cols-3 gap-2.5">
             <div class="glass rounded-xl p-3 text-center">
               <div id="statCoins" class="text-base font-black text-amber-400">1,500</div>
@@ -338,12 +306,11 @@
               <div class="text-[11px] text-slate-400">هدايا أرسلت 🎁</div>
             </div>
             <div class="glass rounded-xl p-3 text-center">
-              <div id="statFollowing" class="text-base font-black text-emerald-400">2</div>
+              <div id="statFollowing" class="text-base font-black text-emerald-400">0</div>
               <div class="text-[11px] text-slate-400">متابَعة</div>
             </div>
           </div>
 
-          <!-- Quick Actions -->
           <div class="space-y-2">
             <button onclick="openSettings()" class="w-full glass rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold hover:border-purple-500/50 transition">
               <span>🎨 تعديل الصورة والاسم والنبذة</span>
@@ -384,7 +351,6 @@
 
     <!-- ==================== 2. ACTIVE ROOM VIEW ==================== -->
     <section id="roomView" class="view room-bg absolute inset-0 z-30">
-      <!-- Room Header -->
       <header class="px-3 py-2.5 flex items-center justify-between border-b border-white/10 bg-[#0b0f20]/50 backdrop-blur">
         <div class="flex items-center gap-2 min-w-0">
           <div id="activeRoomIcon" class="w-10 h-10 rounded-xl bg-[#1c2445] border border-white/15 flex items-center justify-center text-xl shrink-0">🔥</div>
@@ -405,18 +371,13 @@
         </div>
       </header>
 
-      <!-- Stage: Host + 8 Mic Seats -->
       <div class="px-3 pt-3 pb-2 border-b border-white/10">
-        <!-- Host Seat -->
         <div id="hostSeatContainer" class="flex justify-center mb-3"></div>
-        <!-- 8 Seats Grid -->
         <div id="seatsGrid" class="grid grid-cols-4 gap-x-2 gap-y-2.5"></div>
       </div>
 
-      <!-- Room Chat -->
       <div id="roomChatBox" class="flex-1 overflow-y-auto px-3 py-2.5 space-y-2"></div>
 
-      <!-- Room Bottom Dock -->
       <div class="px-2.5 pt-2 pb-[calc(10px+env(safe-area-inset-bottom))] bg-[#0a0e1d]/95 border-t border-white/10 flex items-center gap-1.5">
         <button id="micToggleBtn" onclick="toggleMic()" class="w-9 h-9 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 flex items-center justify-center text-sm shrink-0" title="المايك">🔇</button>
         <form id="roomChatForm" class="flex-1 flex items-center gap-1.5 min-w-0">
@@ -428,7 +389,6 @@
         <button onclick="openGiftSheet()" class="w-9 h-9 rounded-full gold-grad text-slate-950 flex items-center justify-center text-base shadow-lg shadow-amber-500/30 shrink-0 active:scale-95 transition" title="الهدايا">🎁</button>
       </div>
 
-      <!-- Quick Emoji Bar -->
       <div id="emojiBar" class="hidden absolute bottom-14 left-3 right-3 glass rounded-2xl p-2 flex items-center justify-around z-40"></div>
     </section>
 
@@ -451,8 +411,6 @@
     </section>
 
     <!-- ==================== 4. MODALS & BOTTOM SHEETS ==================== -->
-
-    <!-- Gifts Bottom Sheet -->
     <div id="giftOverlay" class="overlay bottom" onclick="if(event.target===this) closeOverlay('giftOverlay')">
       <div class="sheet">
         <div class="flex items-center justify-between mb-3">
@@ -462,17 +420,14 @@
             <button onclick="closeOverlay('giftOverlay')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
           </div>
         </div>
-        <!-- Recipient selector -->
         <div class="mb-3">
           <div class="text-[11px] text-slate-400 font-bold mb-1.5">المستلم:</div>
           <div id="giftRecipients" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
-        <!-- Gifts grid -->
         <div id="giftsGrid" class="grid grid-cols-3 gap-2"></div>
       </div>
     </div>
 
-    <!-- Seat Member Action Modal -->
     <div id="seatActionOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('seatActionOverlay')">
       <div class="w-full max-w-[300px] glass rounded-2xl p-4 text-center">
         <div id="saAvatar" class="w-16 h-16 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl frame-gold mb-2">👤</div>
@@ -486,7 +441,6 @@
       </div>
     </div>
 
-    <!-- Create Room Modal -->
     <div id="createRoomOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('createRoomOverlay')">
       <div class="w-full max-w-[340px] glass rounded-2xl p-4">
         <h3 class="text-base font-extrabold mb-3">🎙️ إنشاء روم صوتي جديد</h3>
@@ -517,7 +471,6 @@
       </div>
     </div>
 
-    <!-- Settings / Edit Profile Modal -->
     <div id="settingsOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('settingsOverlay')">
       <div class="w-full max-w-[350px] max-h-[88dvh] overflow-y-auto glass rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
@@ -561,7 +514,20 @@
 
   <script>
     // =========================================================================
-    // DATA & STATE (Saved in localStorage)
+    // SUPABASE REALTIME CONFIG
+    // =========================================================================
+    const SUPABASE_URL = "https://tkwwlovrkyewioosljhg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_t6oc3i8zT4UxKI-AJWaL-A_IxuLsRtD";
+    const sb = (window.supabase && SUPABASE_URL.includes("supabase.co"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let roomChannel = null;
+    let lobbyChannel = null;
+    const seenMessageIds = new Set();
+
+    // =========================================================================
+    // DATA & STATE
     // =========================================================================
     const STORAGE_KEY = "top_live_app_v1";
     const CATEGORIES = ["الكل", "شائع", "جديد", "تعارف", "ألعاب", "موسيقى"];
@@ -626,7 +592,14 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...defaultState, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState,
+            ...parsed,
+            user: { ...defaultState.user, ...(parsed.user || {}) }
+          };
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(defaultState));
     }
@@ -642,7 +615,7 @@
     const $ = (id) => document.getElementById(id);
 
     function esc(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     function renderAvatar(val) {
@@ -677,6 +650,153 @@
       } catch (e) {}
     }
 
+    function normalizeSeats(rawSeats) {
+      const arr = Array.isArray(rawSeats) ? rawSeats.slice(0, 8) : [];
+      while (arr.length < 8) arr.push(null);
+      return arr;
+    }
+
+    function mapDbRoom(row) {
+      const seats = normalizeSeats(row.seats);
+      const occupied = seats.filter(Boolean).length;
+      return {
+        id: String(row.id),
+        title: row.title || "روم صوتي",
+        category: row.category || "شائع",
+        tag: row.category || "شائع",
+        icon: "🎙️",
+        count: Math.max(1, occupied + 1),
+        locked: false,
+        host: {
+          name: row.host_name || "المضيف",
+          avatar: "👑",
+          level: 1,
+          frame: "frame-gold"
+        },
+        seats
+      };
+    }
+
+    // =========================================================================
+    // SUPABASE HELPERS
+    // =========================================================================
+    async function syncRoomsFromDb() {
+      if (!sb) return;
+      const { data, error } = await sb
+        .from("rooms")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && Array.isArray(data)) {
+        state.rooms = data.map(mapDbRoom);
+        saveState();
+        renderRooms();
+      }
+    }
+
+    async function createRoomDb(title, category, hostName, seats) {
+      if (!sb) return null;
+      const { data, error } = await sb
+        .from("rooms")
+        .insert({ title, category, host_name: hostName, seats })
+        .select()
+        .single();
+      if (error) {
+        console.error("createRoomDb:", error);
+        return null;
+      }
+      return mapDbRoom(data);
+    }
+
+    async function updateSeatsDb(roomId, seats) {
+      if (!sb) return;
+      const { error } = await sb.from("rooms").update({ seats }).eq("id", roomId);
+      if (error) console.error("updateSeatsDb:", error);
+    }
+
+    async function fetchMessagesDb(roomId) {
+      if (!sb) return [];
+      const { data, error } = await sb
+        .from("messages")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("created_at", { ascending: true });
+      return error ? [] : (data || []);
+    }
+
+    async function sendMessageDb(roomId, senderName, senderAvatar, text) {
+      if (!sb) return false;
+      const { error } = await sb.from("messages").insert({
+        room_id: roomId,
+        sender_name: senderName,
+        sender_avatar: senderAvatar,
+        text
+      });
+      if (error) {
+        console.error("sendMessageDb:", error);
+        return false;
+      }
+      return true;
+    }
+
+    function subscribeLobbyRealtime() {
+      if (!sb || lobbyChannel) return;
+      lobbyChannel = sb
+        .channel("lobby-rooms")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "rooms" },
+          async () => {
+            await syncRoomsFromDb();
+          }
+        )
+        .subscribe();
+    }
+
+    function unsubscribeRoomRealtime() {
+      if (sb && roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+    }
+
+    function subscribeRoomRealtime(roomId) {
+      unsubscribeRoomRealtime();
+      if (!sb) return;
+      roomChannel = sb
+        .channel("room-" + roomId)
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "rooms", filter: `id=eq.${roomId}` },
+          (payload) => {
+            if (!activeRoom || String(activeRoom.id) !== String(roomId) || !payload.new) return;
+            const updated = mapDbRoom(payload.new);
+            activeRoom.seats = updated.seats;
+            activeRoom.count = updated.count;
+            if (mySeatIndex !== -1 && (!activeRoom.seats[mySeatIndex] || activeRoom.seats[mySeatIndex].name !== state.user.name)) {
+              mySeatIndex = -1;
+              stopMic();
+            }
+            $("activeRoomCount").textContent = activeRoom.count;
+            renderStage();
+          }
+        )
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${roomId}` },
+          (payload) => {
+            const m = payload.new;
+            if (!m || seenMessageIds.has(m.id)) return;
+            seenMessageIds.add(m.id);
+            const isGift = String(m.text || "").includes("أرسل ");
+            addRoomMsg(m.sender_name, m.text, m.sender_avatar || "👤", 1, isGift);
+          }
+        )
+        .subscribe();
+    }
+
+    // =========================================================================
+    // USER & XP
+    // =========================================================================
     function addXp(amount) {
       state.user.xp += amount;
       let needed = state.user.level * 100;
@@ -725,6 +845,7 @@
           ? "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-purple-300 bg-purple-500/15 font-bold transition"
           : "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition";
       });
+      if (tab === "rooms") syncRoomsFromDb();
       if (tab === "store") renderStore();
       if (tab === "messages") renderConversations();
       if (tab === "profile") syncAllUserUI();
@@ -761,7 +882,7 @@
       box.innerHTML = "";
       const filtered = state.rooms.filter(r => {
         const catOk = currentCategory === "الكل" || r.category === currentCategory;
-        const qOk = !q || r.title.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+        const qOk = !q || r.title.toLowerCase().includes(q) || String(r.id).toLowerCase().includes(q);
         return catOk && qOk;
       });
 
@@ -833,37 +954,51 @@
       openOverlay("createRoomOverlay");
     }
 
-    function confirmCreateRoom() {
+    async function confirmCreateRoom() {
       const title = $("newRoomTitle").value.trim();
       if (!title) return showToast("أدخل اسم الروم أولاً");
       const category = $("newRoomCategory").value;
       const pin = $("newRoomPin").value.trim();
-      const newRoom = {
-        id: "r" + Date.now(),
-        title,
-        category,
-        tag: category,
-        icon: selectedRoomIcon,
-        count: 1,
-        locked: Boolean(pin),
-        host: { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame },
-        seats: Array(8).fill(null)
-      };
-      state.rooms.unshift(newRoom);
+      const emptySeats = Array(8).fill(null);
+
+      let roomObj = null;
+      if (sb) {
+        roomObj = await createRoomDb(title, category, state.user.name, emptySeats);
+        if (!roomObj) return showToast("تعذر إنشاء الروم في قاعدة البيانات");
+        roomObj.icon = selectedRoomIcon;
+        roomObj.locked = Boolean(pin);
+        roomObj.host = { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame };
+      } else {
+        roomObj = {
+          id: "r" + Date.now(),
+          title,
+          category,
+          tag: category,
+          icon: selectedRoomIcon,
+          count: 1,
+          locked: Boolean(pin),
+          host: { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame },
+          seats: emptySeats
+        };
+      }
+
+      state.rooms.unshift(roomObj);
       saveState();
       closeOverlay("createRoomOverlay");
       renderRooms();
-      enterRoom(newRoom.id);
+      enterRoom(roomObj.id);
     }
 
     // =========================================================================
     // ROOM VIEW
     // =========================================================================
-    function enterRoom(roomId) {
-      activeRoom = state.rooms.find(r => r.id === roomId);
+    async function enterRoom(roomId) {
+      activeRoom = state.rooms.find(r => String(r.id) === String(roomId));
       if (!activeRoom) return;
+      activeRoom.seats = normalizeSeats(activeRoom.seats);
       mySeatIndex = -1;
       mutedSeats.clear();
+      seenMessageIds.clear();
       stopMic();
 
       $("activeRoomIcon").textContent = activeRoom.icon;
@@ -874,21 +1009,32 @@
 
       $("roomChatBox").innerHTML = "";
       addRoomSys(`مرحباً بك في "${activeRoom.title}" على توب لايف (Top Live) 🎉`);
-      addRoomSys(`أنت المتصل الوحيد حالياً • اضغط على أي مايك فارغ للصعود والتحدث`);
-
       renderStage();
       $("roomView").classList.add("active");
+
+      if (sb) {
+        const oldMsgs = await fetchMessagesDb(activeRoom.id);
+        oldMsgs.forEach(m => {
+          seenMessageIds.add(m.id);
+          const isGift = String(m.text || "").includes("أرسل ");
+          addRoomMsg(m.sender_name, m.text, m.sender_avatar || "👤", 1, isGift);
+        });
+        subscribeRoomRealtime(activeRoom.id);
+      }
     }
 
-    function leaveRoom() {
+    async function leaveRoom() {
       if (mySeatIndex !== -1 && activeRoom) {
         activeRoom.seats[mySeatIndex] = null;
+        await updateSeatsDb(activeRoom.id, activeRoom.seats);
       }
+      unsubscribeRoomRealtime();
       stopMic();
       activeRoom = null;
       mySeatIndex = -1;
       $("emojiBar").classList.add("hidden");
       $("roomView").classList.remove("active");
+      await syncRoomsFromDb();
       renderRooms();
     }
 
@@ -917,7 +1063,7 @@
     }
 
     function renderStage() {
-      // Host
+      if (!activeRoom) return;
       const h = activeRoom.host;
       $("hostSeatContainer").innerHTML = `
         <div class="flex flex-col items-center cursor-pointer" onclick='openSeatAction(${JSON.stringify(h).replace(/'/g, "&#39;")})'>
@@ -934,7 +1080,6 @@
         </div>
       `;
 
-      // 8 Seats
       const grid = $("seatsGrid");
       grid.innerHTML = "";
       activeRoom.seats.forEach((p, idx) => {
@@ -945,7 +1090,7 @@
         if (p) {
           seat.innerHTML = `
             <div class="relative">
-              <div class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-[#1c2445] flex items-center justify-center text-xl overflow-hidden ${p.frame || "frame-none"} ${isMe && micEnabled ? "speaking-ring" : ""}">
+              <div class="w-[52px] h-[52px] rounded-full bg-[#1c2445] flex items-center justify-center text-xl overflow-hidden ${p.frame || "frame-none"} ${isMe && micEnabled ? "speaking-ring" : ""}">
                 ${renderAvatar(p.avatar)}
               </div>
               <span class="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full bg-[#0d1226] border border-white/15 flex items-center justify-center text-[10px]">
@@ -965,14 +1110,16 @@
       });
     }
 
-    function onSeatClick(idx) {
+    async function onSeatClick(idx) {
+      if (!activeRoom) return;
       const occupant = activeRoom.seats[idx];
       if (idx === mySeatIndex) {
         activeRoom.seats[idx] = null;
         mySeatIndex = -1;
         stopMic();
-        addRoomSys(`${state.user.name} نزل من المايك`);
         renderStage();
+        await updateSeatsDb(activeRoom.id, activeRoom.seats);
+        await sendMessageDb(activeRoom.id, "النظام", "🔔", `${state.user.name} نزل من المايك`);
         return;
       }
       if (occupant) {
@@ -982,14 +1129,15 @@
       if (mySeatIndex !== -1) activeRoom.seats[mySeatIndex] = null;
       activeRoom.seats[idx] = {
         name: state.user.name,
-        avatar: state.user.avatar,
+        avatar: typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar,
         level: state.user.level,
         frame: state.user.frame
       };
       mySeatIndex = idx;
-      addRoomSys(`صعد ${state.user.name} على مايك رقم ${idx + 1}`);
       playTone(620, 0.1);
       renderStage();
+      await updateSeatsDb(activeRoom.id, activeRoom.seats);
+      await sendMessageDb(activeRoom.id, "النظام", "🎙️", `صعد ${state.user.name} على مايك رقم ${idx + 1}`);
     }
 
     function openSeatAction(person, seatIdx = -1) {
@@ -1082,13 +1230,20 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    $("roomChatForm").onsubmit = (e) => {
+    $("roomChatForm").onsubmit = async (e) => {
       e.preventDefault();
       const text = $("roomChatInput").value.trim();
-      if (!text) return;
-      addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
+      if (!text || !activeRoom) return;
+      const safeAvatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
       $("roomChatInput").value = "";
       $("emojiBar").classList.add("hidden");
+
+      if (sb) {
+        const ok = await sendMessageDb(activeRoom.id, state.user.name, safeAvatar, text);
+        if (!ok) addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
+      } else {
+        addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
+      }
     };
 
     function toggleEmojiBar() {
@@ -1146,7 +1301,7 @@
       openOverlay("giftOverlay");
     }
 
-    function sendGift(gift) {
+    async function sendGift(gift) {
       if (state.user.coins < gift.price) {
         closeOverlay("giftOverlay");
         showToast("رصيدك غير كافٍ، اشحن عملات من المتجر");
@@ -1158,7 +1313,6 @@
       closeOverlay("giftOverlay");
       playTone(880, 0.22);
 
-      // Floating animation
       const stage = $("giftStage");
       const el = document.createElement("div");
       el.className = "gift-anim absolute top-1/2 left-1/2 flex flex-col items-center";
@@ -1171,7 +1325,14 @@
       stage.appendChild(el);
       setTimeout(() => el.remove(), 2500);
 
-      addRoomMsg(state.user.name, `أرسل ${gift.icon} ${gift.name} إلى ${selectedGiftRecipient}!`, state.user.avatar, state.user.level, true);
+      const giftText = `أرسل ${gift.icon} ${gift.name} إلى ${selectedGiftRecipient}!`;
+      if (sb && activeRoom) {
+        const safeAvatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
+        const ok = await sendMessageDb(activeRoom.id, state.user.name, safeAvatar, giftText);
+        if (!ok) addRoomMsg(state.user.name, giftText, state.user.avatar, state.user.level, true);
+      } else {
+        addRoomMsg(state.user.name, giftText, state.user.avatar, state.user.level, true);
+      }
       saveState();
       syncAllUserUI();
     }
@@ -1352,7 +1513,7 @@
       reader.readAsDataURL(file);
     };
 
-    function saveSettings() {
+    async function saveSettings() {
       const name = $("setName").value.trim();
       if (name) state.user.name = name;
       state.user.avatar = tempAvatar;
@@ -1362,8 +1523,9 @@
       syncAllUserUI();
       if (activeRoom && mySeatIndex !== -1) {
         activeRoom.seats[mySeatIndex].name = state.user.name;
-        activeRoom.seats[mySeatIndex].avatar = state.user.avatar;
+        activeRoom.seats[mySeatIndex].avatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
         renderStage();
+        await updateSeatsDb(activeRoom.id, activeRoom.seats);
       }
       closeOverlay("settingsOverlay");
       showToast("تم حفظ إعدادات الحساب ✓");
@@ -1374,6 +1536,8 @@
     renderCategories();
     renderRooms();
     renderConversations();
+    syncRoomsFromDb();
+    subscribeLobbyRealtime();
   </script>
 </body>
 </html>
