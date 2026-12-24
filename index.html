@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#070913" />
+  <title>Top Live • توب لايف | رومات صوتية وشات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070913;
+      --bg-2: #0f1428;
+      --surface: #141a33;
+      --surface-2: #1c2445;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #8b5cf6;
+      --primary-2: #d946ef;
+      --gold: #f59e0b;
+      --gold-2: #fde68a;
+      --neon: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(217, 70, 239, 0.14), transparent 40%),
+        #05070f;
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Phone Frame on Desktop */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      background: linear-gradient(180deg, #0c1022 0%, #070913 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (min-width: 520px) {
+      .app-shell {
+        height: min(94dvh, 880px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+
+    /* Views */
+    .view { display: none; flex-direction: column; flex: 1; min-height: 0; }
+    .view.active { display: flex; animation: fadeSlide 0.22s ease-out; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass Cards & Glows */
+    .glass {
+      background: rgba(20, 26, 51, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+    }
+    .gold-text {
+      background: linear-gradient(90deg, #f59e0b, #fde68a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-grad {
+      background: linear-gradient(135deg, #8b5cf6, #d946ef);
+    }
+    .gold-grad {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    /* Avatar Frames */
+    .frame-none { border: 2px solid rgba(255, 255, 255, 0.18); }
+    .frame-gold {
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+    }
+    .frame-royal {
+      border: 2.5px solid #d946ef;
+      box-shadow: 0 0 14px rgba(217, 70, 239, 0.65), inset 0 0 8px rgba(139, 92, 246, 0.5);
+    }
+    .frame-neon {
+      border: 2.5px solid #10b981;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
+    }
+
+    /* Speaking Animation */
+    .speaking-ring {
+      animation: speakPulse 1.3s infinite ease-in-out;
+    }
+    @keyframes speakPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7), 0 0 14px rgba(16, 185, 129, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0), 0 0 22px rgba(16, 185, 129, 0.75); }
+    }
+
+    /* Gift Floating Animation */
+    @keyframes giftPop {
+      0% { opacity: 0; transform: translate(-50%, -35%) scale(0.4); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+      75% { opacity: 1; transform: translate(-50%, -56%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -75%) scale(1.25); }
+    }
+    .gift-anim {
+      animation: giftPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Bottom Sheet & Modal */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 5, 12, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.active { display: flex; animation: fadeIn 0.16s ease-out; }
+    .overlay.bottom { align-items: flex-end; padding: 0; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .sheet {
+      width: 100%;
+      background: linear-gradient(180deg, #161d3a 0%, #0d1226 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+      max-height: 78dvh;
+      overflow-y: auto;
+      animation: sheetUp 0.2s ease-out;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 26, 51, 0.96);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+
+    /* Live Dot */
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #10b981;
+      animation: blink 1.4s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Room background ambient */
+    .room-bg {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.32), transparent 55%),
+        radial-gradient(circle at 10% 80%, rgba(217, 70, 239, 0.16), transparent 45%),
+        linear-gradient(180deg, #111630 0%, #070913 100%);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">تم التنفيذ</div>
+
+    <!-- Gift Animation Stage -->
+    <div id="giftStage" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
+
+    <!-- ==================== 1. MAIN TABS WRAPPER ==================== -->
+    <div id="mainAppView" class="flex flex-col flex-1 min-h-0">
+
+      <!-- TAB: ROOMS (HOME) -->
+      <section id="tab-rooms" class="view active">
+        <!-- Header -->
+        <header class="px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90 backdrop-blur">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl brand-grad flex items-center justify-center text-lg shadow-lg shadow-purple-600/30">🎙️</div>
+            <div>
+              <h1 class="text-base font-extrabold leading-tight">توب <span class="gold-text">لايف</span></h1>
+              <p class="text-[11px] text-slate-400">Top Live • رومات صوتية وهدايا</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchTab('store')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold">
+              <span>🪙</span>
+              <span id="headerCoins">1,500</span>
+            </button>
+            <button onclick="openSettings()" class="w-9 h-9 rounded-full bg-[#1a2140] border border-white/10 flex items-center justify-center text-sm hover:border-purple-400 transition">⚙️</button>
+          </div>
+        </header>
+
+        <!-- Search & Create -->
+        <div class="px-4 pt-3 pb-2 flex items-center gap-2">
+          <div class="relative flex-1">
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <input id="roomSearch" type="text" placeholder="ابحث عن اسم روم أو ID..."
+              class="w-full pr-9 pl-3 py-2 rounded-full bg-[#141a33] border border-white/10 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-500 transition" />
+          </div>
+          <button onclick="openCreateRoom()" class="px-3.5 py-2 rounded-full brand-grad text-xs font-bold shadow-lg shadow-purple-600/25 shrink-0 active:scale-95 transition">
+            + إنشاء
+          </button>
+        </div>
+
+        <!-- Categories -->
+        <div id="categoryBar" class="px-4 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+        <!-- Rooms Grid -->
+        <div id="roomsContainer" class="flex-1 overflow-y-auto px-4 pt-2 pb-4 grid grid-cols-2 gap-3 content-start"></div>
+      </section>
+
+      <!-- TAB: STORE / RECHARGE -->
+      <section id="tab-store" class="view">
+        <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90">
+          <h2 class="text-base font-extrabold">🛒 المتجر والشحن</h2>
+          <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
+            🪙 <span id="storeCoins">1,500</span>
+          </div>
+        </header>
+        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+          <!-- Recharge Banner -->
+          <div class="rounded-2xl p-4 gold-grad text-slate-950 relative overflow-hidden shadow-lg shadow-amber-600/20">
+            <div class="relative z-10">
+              <div class="text-xs font-bold opacity-80">رصيدك الحالي من العملات</div>
+              <div class="text-2xl font-black mt-0.5"><span id="storeBannerCoins">1,500</span> 🪙</div>
+              <p class="text-[11px] font-semibold mt-1 opacity-85">اشحن عملاتك وأرسل الهدايا الملكية لرفع مستواك</p>
+            </div>
+            <div class="absolute -left-3 -bottom-4 text-7xl opacity-20">👑</div>
+          </div>
+
+          <!-- Coin Packages -->
+          <div>
+            <h3 class="text-sm font-bold mb-2.5 flex items-center gap-1.5"><span>🪙</span> باقات شحن العملات</h3>
+            <div id="coinPackages" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- VIP Avatar Frames -->
+          <div>
+            <h3 class="text-sm font-bold mb-2.5 flex items-center gap-1.5"><span>✨</span> إطارات الأفاتار VIP</h3>
+            <div id="framesStore" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: MESSAGES -->
+      <section id="tab-messages" class="view">
+        <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90">
+          <h2 class="text-base font-extrabold">💬 الرسائل الخاصة</h2>
+          <span class="text-[11px] text-purple-300 bg-purple-500/15 px-2.5 py-0.5 rounded-full border border-purple-500/30">نشط الآن</span>
+        </header>
+        <div id="conversationsList" class="flex-1 overflow-y-auto divide-y divide-white/5"></div>
+      </section>
+
+      <!-- TAB: PROFILE -->
+      <section id="tab-profile" class="view">
+        <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-[#0c1022]/90">
+          <h2 class="text-base font-extrabold">👤 حسابي</h2>
+          <button onclick="openSettings()" class="px-3 py-1 rounded-full bg-[#1a2140] border border-white/10 text-xs font-bold flex items-center gap-1 hover:border-purple-400">
+            ⚙️ الإعدادات
+          </button>
+        </header>
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <!-- Profile Hero Card -->
+          <div class="rounded-2xl p-5 glass relative overflow-hidden text-center">
+            <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-purple-600/30 to-transparent"></div>
+            <div class="relative z-10 flex flex-col items-center">
+              <div id="profileAvatarWrap" class="w-20 h-20 rounded-full bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden frame-none mb-2.5"></div>
+              <div class="flex items-center gap-2">
+                <h3 id="profileName" class="text-lg font-extrabold">مستخدم</h3>
+                <span id="profileLevelBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black brand-grad">Lv.1</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">ID: <span id="profileId" class="font-mono text-slate-300">849201</span></div>
+              <p id="profileBio" class="text-xs text-slate-300 mt-2 max-w-[260px] leading-relaxed">أهلاً بكم في توب لايف (Top Live) ✨</p>
+              <!-- XP Progress -->
+              <div class="w-full mt-4 bg-[#0b0f20] rounded-xl p-3 border border-white/5">
+                <div class="flex justify-between text-[11px] font-bold mb-1.5">
+                  <span class="text-purple-300">تقدم المستوى</span>
+                  <span id="profileXpText" class="text-slate-300">0 / 100 XP</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div id="profileXpBar" class="h-full brand-grad rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="glass rounded-xl p-3 text-center">
+              <div id="statCoins" class="text-base font-black text-amber-400">1,500</div>
+              <div class="text-[11px] text-slate-400">العملات 🪙</div>
+            </div>
+            <div class="glass rounded-xl p-3 text-center">
+              <div id="statGifts" class="text-base font-black text-pink-400">0</div>
+              <div class="text-[11px] text-slate-400">هدايا أرسلت 🎁</div>
+            </div>
+            <div class="glass rounded-xl p-3 text-center">
+              <div id="statFollowing" class="text-base font-black text-emerald-400">2</div>
+              <div class="text-[11px] text-slate-400">متابَعة</div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="space-y-2">
+            <button onclick="openSettings()" class="w-full glass rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold hover:border-purple-500/50 transition">
+              <span>🎨 تعديل الصورة والاسم والنبذة</span>
+              <span class="text-slate-400">←</span>
+            </button>
+            <button onclick="switchTab('store')" class="w-full glass rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold hover:border-amber-500/50 transition">
+              <span>🪙 شحن رصيد العملات وإطارات VIP</span>
+              <span class="text-slate-400">←</span>
+            </button>
+            <button onclick="addFreeCoins()" class="w-full rounded-xl px-4 py-3 flex items-center justify-between text-sm font-bold bg-amber-500/15 border border-amber-500/40 text-amber-200 hover:bg-amber-500/25 transition">
+              <span>🎁 الحصول على 1,000 عملة تجريبية مجاناً</span>
+              <span>+1000</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Navigation -->
+      <nav class="shrink-0 bg-[#0b0f20]/95 backdrop-blur border-t border-white/10 px-2 pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1">
+        <button data-tab="rooms" onclick="switchTab('rooms')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-purple-300 bg-purple-500/15 font-bold transition">
+          <span class="text-lg leading-none">🎙️</span>
+          <span class="text-[11px]">الرومات</span>
+        </button>
+        <button data-tab="store" onclick="switchTab('store')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition">
+          <span class="text-lg leading-none">🛒</span>
+          <span class="text-[11px]">المتجر</span>
+        </button>
+        <button data-tab="messages" onclick="switchTab('messages')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition">
+          <span class="text-lg leading-none">💬</span>
+          <span class="text-[11px]">الرسائل</span>
+        </button>
+        <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition">
+          <span class="text-lg leading-none">👤</span>
+          <span class="text-[11px]">حسابي</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== 2. ACTIVE ROOM VIEW ==================== -->
+    <section id="roomView" class="view room-bg absolute inset-0 z-30">
+      <!-- Room Header -->
+      <header class="px-3 py-2.5 flex items-center justify-between border-b border-white/10 bg-[#0b0f20]/50 backdrop-blur">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="activeRoomIcon" class="w-10 h-10 rounded-xl bg-[#1c2445] border border-white/15 flex items-center justify-center text-xl shrink-0">🔥</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 id="activeRoomTitle" class="text-sm font-extrabold truncate">اسم الروم</h2>
+              <button id="followRoomBtn" onclick="toggleFollowRoom()" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-500/20 border border-pink-500/40 text-pink-300 shrink-0">+ متابعة</button>
+            </div>
+            <div class="text-[11px] text-slate-300 flex items-center gap-2">
+              <span class="flex items-center gap-1"><span class="live-dot"></span> <span id="activeRoomCount">0</span></span>
+              <span id="activeRoomCat" class="text-purple-300">شائع</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openSettings()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">⚙️</button>
+          <button onclick="leaveRoom()" class="px-2.5 py-1.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 text-xs font-bold">مغادرة</button>
+        </div>
+      </header>
+
+      <!-- Stage: Host + 8 Mic Seats -->
+      <div class="px-3 pt-3 pb-2 border-b border-white/10">
+        <!-- Host Seat -->
+        <div id="hostSeatContainer" class="flex justify-center mb-3"></div>
+        <!-- 8 Seats Grid -->
+        <div id="seatsGrid" class="grid grid-cols-4 gap-x-2 gap-y-2.5"></div>
+      </div>
+
+      <!-- Room Chat -->
+      <div id="roomChatBox" class="flex-1 overflow-y-auto px-3 py-2.5 space-y-2"></div>
+
+      <!-- Room Bottom Dock -->
+      <div class="px-2.5 pt-2 pb-[calc(10px+env(safe-area-inset-bottom))] bg-[#0a0e1d]/95 border-t border-white/10 flex items-center gap-1.5">
+        <button id="micToggleBtn" onclick="toggleMic()" class="w-9 h-9 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 flex items-center justify-center text-sm shrink-0" title="المايك">🔇</button>
+        <form id="roomChatForm" class="flex-1 flex items-center gap-1.5 min-w-0">
+          <input id="roomChatInput" type="text" placeholder="اكتب رسالة..." autocomplete="off"
+            class="flex-1 min-w-0 px-3 py-2 rounded-full bg-[#161d38] border border-white/10 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-500" />
+          <button type="button" onclick="toggleEmojiBar()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm shrink-0">😊</button>
+          <button type="submit" class="px-3 h-8 rounded-full brand-grad text-xs font-bold shrink-0">إرسال</button>
+        </form>
+        <button onclick="openGiftSheet()" class="w-9 h-9 rounded-full gold-grad text-slate-950 flex items-center justify-center text-base shadow-lg shadow-amber-500/30 shrink-0 active:scale-95 transition" title="الهدايا">🎁</button>
+      </div>
+
+      <!-- Quick Emoji Bar -->
+      <div id="emojiBar" class="hidden absolute bottom-14 left-3 right-3 glass rounded-2xl p-2 flex items-center justify-around z-40"></div>
+    </section>
+
+    <!-- ==================== 3. PRIVATE DM VIEW ==================== -->
+    <section id="dmView" class="view bg-[#090d1c] absolute inset-0 z-30">
+      <header class="px-3 py-3 flex items-center gap-2.5 border-b border-white/10 bg-[#0e1428]">
+        <button onclick="closeDm()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">→</button>
+        <div id="dmAvatar" class="w-9 h-9 rounded-full bg-[#1c2445] flex items-center justify-center text-lg">👤</div>
+        <div class="flex-1 min-w-0">
+          <div id="dmName" class="text-sm font-bold truncate">الاسم</div>
+          <div class="text-[10px] text-emerald-400">متصل الآن</div>
+        </div>
+      </header>
+      <div id="dmMessages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      <form id="dmForm" class="p-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] bg-[#0e1428] border-t border-white/10 flex items-center gap-2">
+        <input id="dmInput" type="text" placeholder="اكتب رسالتك..." autocomplete="off"
+          class="flex-1 px-3.5 py-2 rounded-full bg-[#161d38] border border-white/10 text-xs text-white outline-none focus:border-purple-500" />
+        <button type="submit" class="px-4 py-2 rounded-full brand-grad text-xs font-bold">إرسال</button>
+      </form>
+    </section>
+
+    <!-- ==================== 4. MODALS & BOTTOM SHEETS ==================== -->
+
+    <!-- Gifts Bottom Sheet -->
+    <div id="giftOverlay" class="overlay bottom" onclick="if(event.target===this) closeOverlay('giftOverlay')">
+      <div class="sheet">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold">🎁 إرسال هدية</h3>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/35">🪙 <span id="giftSheetCoins">1,500</span></span>
+            <button onclick="closeOverlay('giftOverlay')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+          </div>
+        </div>
+        <!-- Recipient selector -->
+        <div class="mb-3">
+          <div class="text-[11px] text-slate-400 font-bold mb-1.5">المستلم:</div>
+          <div id="giftRecipients" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+        <!-- Gifts grid -->
+        <div id="giftsGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Seat Member Action Modal -->
+    <div id="seatActionOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('seatActionOverlay')">
+      <div class="w-full max-w-[300px] glass rounded-2xl p-4 text-center">
+        <div id="saAvatar" class="w-16 h-16 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl frame-gold mb-2">👤</div>
+        <h3 id="saName" class="text-base font-extrabold">المستخدم</h3>
+        <div id="saLevel" class="text-xs text-purple-300 mb-4">المستوى Lv.5</div>
+        <div class="space-y-2">
+          <button id="saGiftBtn" class="w-full py-2.5 rounded-xl gold-grad text-slate-950 font-extrabold text-xs">🎁 إرسال هدية له</button>
+          <button id="saMuteBtn" class="w-full py-2.5 rounded-xl bg-white/10 border border-white/10 font-bold text-xs">🔇 كتم صوته محلياً</button>
+          <button onclick="closeOverlay('seatActionOverlay')" class="w-full py-2 rounded-xl text-slate-400 text-xs">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Room Modal -->
+    <div id="createRoomOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('createRoomOverlay')">
+      <div class="w-full max-w-[340px] glass rounded-2xl p-4">
+        <h3 class="text-base font-extrabold mb-3">🎙️ إنشاء روم صوتي جديد</h3>
+        <label class="text-[11px] text-slate-400 font-bold block mb-1">اسم الروم</label>
+        <input id="newRoomTitle" type="text" maxlength="28" placeholder="مثال: سهرة العراق وتعارف"
+          class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none focus:border-purple-500 mb-3" />
+
+        <label class="text-[11px] text-slate-400 font-bold block mb-1">التصنيف</label>
+        <select id="newRoomCategory" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-3">
+          <option value="تعارف">تعارف</option>
+          <option value="شائع">شائع</option>
+          <option value="ألعاب">ألعاب</option>
+          <option value="موسيقى">موسيقى</option>
+          <option value="جديد">جديد</option>
+        </select>
+
+        <label class="text-[11px] text-slate-400 font-bold block mb-1">أيقونة الروم</label>
+        <div id="newRoomIcons" class="grid grid-cols-6 gap-1.5 mb-3"></div>
+
+        <label class="text-[11px] text-slate-400 font-bold block mb-1">رمز قفل الروم (اختياري)</label>
+        <input id="newRoomPin" type="text" maxlength="6" placeholder="اتركه فارغاً ليكون مفتوحاً"
+          class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-4" />
+
+        <div class="flex gap-2 justify-end">
+          <button onclick="closeOverlay('createRoomOverlay')" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">إلغاء</button>
+          <button onclick="confirmCreateRoom()" class="px-5 py-2 rounded-xl brand-grad text-xs font-bold">إنشاء ودخول</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings / Edit Profile Modal -->
+    <div id="settingsOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('settingsOverlay')">
+      <div class="w-full max-w-[350px] max-h-[88dvh] overflow-y-auto glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold">⚙️ إعدادات Top Live والحساب</h3>
+          <button onclick="closeOverlay('settingsOverlay')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+        </div>
+
+        <div class="text-center mb-3">
+          <div id="setAvatarPreview" class="w-20 h-20 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden frame-gold mb-2"></div>
+          <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-bold cursor-pointer">
+            <span>📷 رفع صورة من الجهاز</span>
+            <input id="setAvatarFile" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+
+        <div class="text-[11px] text-slate-400 font-bold mb-1.5">أو اختر أفاتار جاهز:</div>
+        <div id="setPresetAvatars" class="grid grid-cols-6 gap-1.5 mb-3"></div>
+
+        <label class="text-[11px] text-slate-400 font-bold block mb-1">الاسم الظاهر</label>
+        <input id="setName" type="text" maxlength="18" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-2.5" />
+
+        <label class="text-[11px] text-slate-400 font-bold block mb-1">النبذة الشخصية (Bio)</label>
+        <input id="setBio" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-[#0c1022] border border-white/15 text-sm text-white outline-none mb-3" />
+
+        <label class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#0c1022] border border-white/10 text-xs font-bold mb-3 cursor-pointer">
+          <span>🔔 أصوات التنبيهات والهدايا</span>
+          <input id="setSound" type="checkbox" class="w-4 h-4 accent-purple-500" />
+        </label>
+
+        <button onclick="addFreeCoins()" class="w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-bold mb-3">
+          🎁 شحن +1,000 عملة تجريبية مجاناً
+        </button>
+
+        <div class="flex gap-2 justify-end">
+          <button onclick="closeOverlay('settingsOverlay')" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">إلغاء</button>
+          <button onclick="saveSettings()" class="px-5 py-2 rounded-xl brand-grad text-xs font-bold">حفظ التغييرات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA & STATE (Saved in localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "top_live_app_v1";
+    const CATEGORIES = ["الكل", "شائع", "جديد", "تعارف", "ألعاب", "موسيقى"];
+    const PRESET_AVATARS = ["😎", "👑", "🦁", "🎧", "🔥", "🌸", "🚀", "🎮", "🦋", "🐼", "⚡", "💎"];
+    const ROOM_ICONS = ["🔥", "👑", "🎧", "🎮", "🌹", "✨"];
+    const EMOJIS = ["❤️", "😂", "🔥", "👏", "😍", "🌹", "👑", "🎉"];
+
+    const GIFTS = [
+      { id: "rose", name: "وردة", icon: "🌹", price: 10, xp: 10 },
+      { id: "coffee", name: "قهوة", icon: "☕", price: 25, xp: 25 },
+      { id: "heart", name: "قلب ماسي", icon: "💎", price: 100, xp: 120 },
+      { id: "crown", name: "تاج ملكي", icon: "👑", price: 250, xp: 300 },
+      { id: "car", name: "سيارة رياضية", icon: "🏎️", price: 500, xp: 600 },
+      { id: "rocket", name: "صاروخ نيون", icon: "🚀", price: 1000, xp: 1300 }
+    ];
+
+    const COIN_PACKS = [
+      { coins: 500, price: "0.99$", bonus: "الأكثر تجربة" },
+      { coins: 1500, price: "2.99$", bonus: "+150 هدية" },
+      { coins: 5000, price: "7.99$", bonus: "الأكثر طلباً" },
+      { coins: 12000, price: "16.99$", bonus: "VIP مضاعف" }
+    ];
+
+    const FRAMES = [
+      { id: "frame-none", name: "إطار أساسي", price: 0 },
+      { id: "frame-gold", name: "الإطار الذهبي", price: 300 },
+      { id: "frame-royal", name: "الإطار الملكي", price: 700 },
+      { id: "frame-neon", name: "إطار النيون", price: 450 }
+    ];
+
+    const defaultState = {
+      user: {
+        id: String(Math.floor(100000 + Math.random() * 899999)),
+        name: "نجم_TopLive_" + Math.floor(10 + Math.random() * 89),
+        avatar: "👑",
+        bio: "أهلاً بكم في توب لايف (Top Live) ✨",
+        coins: 1500,
+        xp: 40,
+        level: 1,
+        giftsSent: 0,
+        frame: "frame-gold",
+        ownedFrames: ["frame-none", "frame-gold"],
+        sound: true,
+        followedRooms: []
+      },
+      rooms: [],
+      conversations: []
+    };
+
+    let state = loadState();
+    let currentCategory = "الكل";
+    let activeRoom = null;
+    let mySeatIndex = -1;
+    let selectedGiftRecipient = "الجميع";
+    let selectedRoomIcon = ROOM_ICONS[0];
+    let tempAvatar = state.user.avatar;
+    let activeDmId = null;
+    let micStream = null;
+    let micEnabled = false;
+    let mutedSeats = new Set();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("الصورة كبيرة على الحفظ المحلي");
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderAvatar(val) {
+      if (typeof val === "string" && val.startsWith("data:image")) {
+        return `<img src="${val}" class="w-full h-full object-cover rounded-full" alt="avatar" />`;
+      }
+      return esc(val || "👤");
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function playTone(freq = 540, dur = 0.12) {
+      if (!state.user.sound) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.06, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function addXp(amount) {
+      state.user.xp += amount;
+      let needed = state.user.level * 100;
+      while (state.user.xp >= needed) {
+        state.user.xp -= needed;
+        state.user.level += 1;
+        needed = state.user.level * 100;
+        showToast(`🎉 مبروك! وصلت إلى المستوى Lv.${state.user.level}`);
+        playTone(760, 0.25);
+      }
+      saveState();
+      syncAllUserUI();
+    }
+
+    function syncAllUserUI() {
+      const coinsFmt = state.user.coins.toLocaleString("en-US");
+      $("headerCoins").textContent = coinsFmt;
+      $("storeCoins").textContent = coinsFmt;
+      $("storeBannerCoins").textContent = coinsFmt;
+      $("giftSheetCoins").textContent = coinsFmt;
+      $("statCoins").textContent = coinsFmt;
+      $("statGifts").textContent = state.user.giftsSent;
+      $("statFollowing").textContent = state.user.followedRooms.length;
+
+      $("profileAvatarWrap").className = `w-20 h-20 rounded-full bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden mb-2.5 ${state.user.frame}`;
+      $("profileAvatarWrap").innerHTML = renderAvatar(state.user.avatar);
+      $("profileName").textContent = state.user.name;
+      $("profileId").textContent = state.user.id;
+      $("profileBio").textContent = state.user.bio || "لا توجد نبذة شخصية";
+      $("profileLevelBadge").textContent = `Lv.${state.user.level}`;
+
+      const needed = state.user.level * 100;
+      $("profileXpText").textContent = `${state.user.xp} / ${needed} XP`;
+      $("profileXpBar").style.width = `${Math.min(100, Math.round((state.user.xp / needed) * 100))}%`;
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      document.querySelectorAll("#mainAppView .view").forEach(v => v.classList.remove("active"));
+      $(`tab-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-purple-300 bg-purple-500/15 font-bold transition"
+          : "nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-semibold transition";
+      });
+      if (tab === "store") renderStore();
+      if (tab === "messages") renderConversations();
+      if (tab === "profile") syncAllUserUI();
+    }
+
+    function openOverlay(id) { $(id).classList.add("active"); }
+    function closeOverlay(id) { $(id).classList.remove("active"); }
+
+    // =========================================================================
+    // ROOMS LOBBY
+    // =========================================================================
+    function renderCategories() {
+      const bar = $("categoryBar");
+      bar.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        const active = cat === currentCategory;
+        btn.className = active
+          ? "px-3.5 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0 shadow shadow-purple-600/30"
+          : "px-3.5 py-1 rounded-full bg-[#141a33] border border-white/10 text-slate-300 text-xs font-semibold shrink-0";
+        btn.textContent = cat;
+        btn.onclick = () => {
+          currentCategory = cat;
+          renderCategories();
+          renderRooms();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderRooms() {
+      const q = $("roomSearch").value.trim().toLowerCase();
+      const box = $("roomsContainer");
+      box.innerHTML = "";
+      const filtered = state.rooms.filter(r => {
+        const catOk = currentCategory === "الكل" || r.category === currentCategory;
+        const qOk = !q || r.title.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      if (!filtered.length) {
+        const emptyTitle = state.rooms.length === 0 ? "لا توجد رومات حالياً" : "لا توجد رومات مطابقة لبحثك";
+        const emptySub = state.rooms.length === 0
+          ? "كن أول من ينشئ روماً صوتياً حقيقياً في توب لايف (Top Live) ويبدأ البث المباشر."
+          : "جرّب البحث بكلمة أخرى أو اختر تصنيفاً مختلفاً.";
+        box.innerHTML = `
+          <div class="col-span-2 flex flex-col items-center justify-center text-center py-16 px-6 glass rounded-2xl border border-white/10 mt-2">
+            <div class="w-16 h-16 rounded-2xl brand-grad flex items-center justify-center text-3xl shadow-lg shadow-purple-600/30 mb-3">🎙️</div>
+            <h3 class="text-sm font-extrabold text-white mb-1">${emptyTitle}</h3>
+            <p class="text-xs text-slate-400 leading-relaxed max-w-[240px] mb-4">${emptySub}</p>
+            <button onclick="openCreateRoom()" class="px-5 py-2.5 rounded-full brand-grad text-xs font-bold shadow-lg shadow-purple-600/30 active:scale-95 transition">
+              + إنشاء أول روم صوتي
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "rounded-2xl overflow-hidden glass border border-white/10 flex flex-col cursor-pointer active:scale-[0.98] transition hover:border-purple-500/50";
+        card.innerHTML = `
+          <div class="h-24 p-2.5 flex flex-col justify-between relative" style="background: linear-gradient(135deg, #251a4d, #111834);">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="px-2 py-0.5 rounded-full bg-black/40 border border-white/10 font-bold">${esc(r.tag || r.category)}</span>
+              <span class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 text-emerald-300 font-bold">
+                <span class="live-dot"></span> ${r.count}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-xl">${esc(r.icon)}</div>
+              ${r.locked ? `<span class="text-xs bg-black/50 px-1.5 py-0.5 rounded">🔒</span>` : ""}
+            </div>
+          </div>
+          <div class="p-2.5">
+            <h3 class="text-xs font-extrabold truncate mb-1">${esc(r.title)}</h3>
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>${esc(r.host.name)}</span>
+              <span>🎙️ ${r.seats.filter(Boolean).length + 1}/9</span>
+            </div>
+          </div>
+        `;
+        card.onclick = () => enterRoom(r.id);
+        box.appendChild(card);
+      });
+    }
+
+    $("roomSearch").addEventListener("input", renderRooms);
+
+    // =========================================================================
+    // CREATE ROOM
+    // =========================================================================
+    function openCreateRoom() {
+      $("newRoomTitle").value = "";
+      $("newRoomPin").value = "";
+      const grid = $("newRoomIcons");
+      grid.innerHTML = "";
+      ROOM_ICONS.forEach(ic => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `aspect-square rounded-xl flex items-center justify-center text-xl border ${selectedRoomIcon === ic ? "border-purple-400 bg-purple-500/20" : "border-white/10 bg-[#0c1022]"}`;
+        b.textContent = ic;
+        b.onclick = () => { selectedRoomIcon = ic; openCreateRoom(); };
+        grid.appendChild(b);
+      });
+      openOverlay("createRoomOverlay");
+    }
+
+    function confirmCreateRoom() {
+      const title = $("newRoomTitle").value.trim();
+      if (!title) return showToast("أدخل اسم الروم أولاً");
+      const category = $("newRoomCategory").value;
+      const pin = $("newRoomPin").value.trim();
+      const newRoom = {
+        id: "r" + Date.now(),
+        title,
+        category,
+        tag: category,
+        icon: selectedRoomIcon,
+        count: 1,
+        locked: Boolean(pin),
+        host: { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame },
+        seats: Array(8).fill(null)
+      };
+      state.rooms.unshift(newRoom);
+      saveState();
+      closeOverlay("createRoomOverlay");
+      renderRooms();
+      enterRoom(newRoom.id);
+    }
+
+    // =========================================================================
+    // ROOM VIEW
+    // =========================================================================
+    function enterRoom(roomId) {
+      activeRoom = state.rooms.find(r => r.id === roomId);
+      if (!activeRoom) return;
+      mySeatIndex = -1;
+      mutedSeats.clear();
+      stopMic();
+
+      $("activeRoomIcon").textContent = activeRoom.icon;
+      $("activeRoomTitle").textContent = activeRoom.title;
+      $("activeRoomCount").textContent = activeRoom.count;
+      $("activeRoomCat").textContent = activeRoom.category;
+      updateFollowBtn();
+
+      $("roomChatBox").innerHTML = "";
+      addRoomSys(`مرحباً بك في "${activeRoom.title}" على توب لايف (Top Live) 🎉`);
+      addRoomSys(`أنت المتصل الوحيد حالياً • اضغط على أي مايك فارغ للصعود والتحدث`);
+
+      renderStage();
+      $("roomView").classList.add("active");
+    }
+
+    function leaveRoom() {
+      if (mySeatIndex !== -1 && activeRoom) {
+        activeRoom.seats[mySeatIndex] = null;
+      }
+      stopMic();
+      activeRoom = null;
+      mySeatIndex = -1;
+      $("emojiBar").classList.add("hidden");
+      $("roomView").classList.remove("active");
+      renderRooms();
+    }
+
+    function updateFollowBtn() {
+      const btn = $("followRoomBtn");
+      const followed = activeRoom && state.user.followedRooms.includes(activeRoom.id);
+      btn.textContent = followed ? "✓ متابَع" : "+ متابعة";
+      btn.className = followed
+        ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shrink-0"
+        : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-500/20 border border-pink-500/40 text-pink-300 shrink-0";
+    }
+
+    function toggleFollowRoom() {
+      if (!activeRoom) return;
+      const idx = state.user.followedRooms.indexOf(activeRoom.id);
+      if (idx === -1) {
+        state.user.followedRooms.push(activeRoom.id);
+        showToast("تمت متابعة الروم");
+      } else {
+        state.user.followedRooms.splice(idx, 1);
+        showToast("تم إلغاء المتابعة");
+      }
+      saveState();
+      updateFollowBtn();
+      syncAllUserUI();
+    }
+
+    function renderStage() {
+      // Host
+      const h = activeRoom.host;
+      $("hostSeatContainer").innerHTML = `
+        <div class="flex flex-col items-center cursor-pointer" onclick='openSeatAction(${JSON.stringify(h).replace(/'/g, "&#39;")})'>
+          <div class="relative">
+            <div class="w-16 h-16 rounded-full bg-[#1f274d] flex items-center justify-center text-2xl overflow-hidden ${h.frame || "frame-gold"} speaking-ring">
+              ${renderAvatar(h.avatar)}
+            </div>
+            <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full gold-grad text-slate-950 text-[9px] font-black shadow">المضيف</span>
+          </div>
+          <div class="text-xs font-extrabold mt-2 flex items-center gap-1">
+            <span>${esc(h.name)}</span>
+            <span class="text-[9px] px-1.5 rounded bg-purple-500/30 text-purple-200">Lv.${h.level}</span>
+          </div>
+        </div>
+      `;
+
+      // 8 Seats
+      const grid = $("seatsGrid");
+      grid.innerHTML = "";
+      activeRoom.seats.forEach((p, idx) => {
+        const isMe = idx === mySeatIndex;
+        const isMutedLocal = mutedSeats.has(idx);
+        const seat = document.createElement("div");
+        seat.className = "flex flex-col items-center gap-1 cursor-pointer select-none";
+        if (p) {
+          seat.innerHTML = `
+            <div class="relative">
+              <div class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-[#1c2445] flex items-center justify-center text-xl overflow-hidden ${p.frame || "frame-none"} ${isMe && micEnabled ? "speaking-ring" : ""}">
+                ${renderAvatar(p.avatar)}
+              </div>
+              <span class="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full bg-[#0d1226] border border-white/15 flex items-center justify-center text-[10px]">
+                ${isMe ? (micEnabled ? "🎙️" : "🔇") : (isMutedLocal ? "🔇" : "🎙️")}
+              </span>
+            </div>
+            <div class="text-[11px] font-bold text-white truncate max-w-[68px]">${esc(p.name)}</div>
+          `;
+        } else {
+          seat.innerHTML = `
+            <div class="w-[52px] h-[52px] rounded-full bg-white/5 border border-dashed border-white/25 flex items-center justify-center text-slate-400 text-lg hover:border-purple-400 transition">+</div>
+            <div class="text-[10px] text-slate-400">مايك ${idx + 1}</div>
+          `;
+        }
+        seat.onclick = () => onSeatClick(idx);
+        grid.appendChild(seat);
+      });
+    }
+
+    function onSeatClick(idx) {
+      const occupant = activeRoom.seats[idx];
+      if (idx === mySeatIndex) {
+        activeRoom.seats[idx] = null;
+        mySeatIndex = -1;
+        stopMic();
+        addRoomSys(`${state.user.name} نزل من المايك`);
+        renderStage();
+        return;
+      }
+      if (occupant) {
+        openSeatAction(occupant, idx);
+        return;
+      }
+      if (mySeatIndex !== -1) activeRoom.seats[mySeatIndex] = null;
+      activeRoom.seats[idx] = {
+        name: state.user.name,
+        avatar: state.user.avatar,
+        level: state.user.level,
+        frame: state.user.frame
+      };
+      mySeatIndex = idx;
+      addRoomSys(`صعد ${state.user.name} على مايك رقم ${idx + 1}`);
+      playTone(620, 0.1);
+      renderStage();
+    }
+
+    function openSeatAction(person, seatIdx = -1) {
+      $("saAvatar").className = `w-16 h-16 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden mb-2 ${person.frame || "frame-gold"}`;
+      $("saAvatar").innerHTML = renderAvatar(person.avatar);
+      $("saName").textContent = person.name;
+      $("saLevel").textContent = `المستوى Lv.${person.level || 1}`;
+      $("saGiftBtn").onclick = () => {
+        closeOverlay("seatActionOverlay");
+        selectedGiftRecipient = person.name;
+        openGiftSheet();
+      };
+      $("saMuteBtn").textContent = (seatIdx !== -1 && mutedSeats.has(seatIdx)) ? "🔊 إلغاء الكتم المحلي" : "🔇 كتم صوته محلياً";
+      $("saMuteBtn").onclick = () => {
+        if (seatIdx !== -1) {
+          if (mutedSeats.has(seatIdx)) mutedSeats.delete(seatIdx);
+          else mutedSeats.add(seatIdx);
+          renderStage();
+        }
+        closeOverlay("seatActionOverlay");
+        showToast("تم تحديث الكتم المحلي");
+      };
+      openOverlay("seatActionOverlay");
+    }
+
+    async function toggleMic() {
+      if (mySeatIndex === -1) return showToast("اصعد على أحد المايكات أولاً");
+      if (!micEnabled) {
+        try {
+          if (!micStream) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error();
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+          micStream.getAudioTracks().forEach(t => t.enabled = true);
+          micEnabled = true;
+          updateMicBtn();
+          renderStage();
+          showToast("تم تشغيل المايكروفون");
+        } catch (e) {
+          showToast("تعذر الوصول للمايكروفون (تأكد من https والصلاحية)");
+        }
+      } else {
+        if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = false);
+        micEnabled = false;
+        updateMicBtn();
+        renderStage();
+        showToast("تم كتم المايكروفون");
+      }
+    }
+
+    function stopMic() {
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      micEnabled = false;
+      updateMicBtn();
+    }
+
+    function updateMicBtn() {
+      const btn = $("micToggleBtn");
+      btn.textContent = micEnabled ? "🎙️" : "🔇";
+      btn.className = micEnabled
+        ? "w-9 h-9 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-200 flex items-center justify-center text-sm shrink-0"
+        : "w-9 h-9 rounded-full bg-red-500/20 border border-red-500/40 text-red-200 flex items-center justify-center text-sm shrink-0";
+    }
+
+    function addRoomMsg(sender, text, avatar = "👤", level = 1, isGift = false) {
+      const box = $("roomChatBox");
+      const row = document.createElement("div");
+      row.className = "flex items-start gap-2";
+      row.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-[#1c2445] border border-white/10 flex items-center justify-center text-xs overflow-hidden shrink-0 mt-0.5">${renderAvatar(avatar)}</div>
+        <div class="px-3 py-1.5 rounded-2xl text-xs leading-relaxed ${isGift ? "bg-amber-500/15 border border-amber-500/40 text-amber-100" : "bg-[#151c38]/85 border border-white/5 text-slate-100"}">
+          <span class="font-bold text-purple-300 ml-1">${esc(sender)}</span>
+          <span class="text-[9px] px-1 py-0.2 rounded bg-purple-500/25 text-purple-200 ml-1">Lv.${level}</span>
+          <span>${esc(text)}</span>
+        </div>
+      `;
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addRoomSys(text) {
+      const box = $("roomChatBox");
+      const div = document.createElement("div");
+      div.className = "mx-auto px-3 py-1 rounded-full bg-white/10 text-[11px] text-amber-200 font-semibold text-center";
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    $("roomChatForm").onsubmit = (e) => {
+      e.preventDefault();
+      const text = $("roomChatInput").value.trim();
+      if (!text) return;
+      addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
+      $("roomChatInput").value = "";
+      $("emojiBar").classList.add("hidden");
+    };
+
+    function toggleEmojiBar() {
+      const bar = $("emojiBar");
+      if (!bar.innerHTML) {
+        EMOJIS.forEach(em => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "text-xl hover:scale-125 transition";
+          b.textContent = em;
+          b.onclick = () => { $("roomChatInput").value += em; $("roomChatInput").focus(); };
+          bar.appendChild(b);
+        });
+      }
+      bar.classList.toggle("hidden");
+    }
+
+    // =========================================================================
+    // GIFTS SYSTEM
+    // =========================================================================
+    function openGiftSheet() {
+      if (!activeRoom) return;
+      const recBox = $("giftRecipients");
+      recBox.innerHTML = "";
+      const recipients = ["الجميع", activeRoom.host.name, ...activeRoom.seats.filter(Boolean).map(s => s.name)];
+      const unique = [...new Set(recipients)];
+      if (!unique.includes(selectedGiftRecipient)) selectedGiftRecipient = "الجميع";
+
+      unique.forEach(name => {
+        const b = document.createElement("button");
+        const active = name === selectedGiftRecipient;
+        b.className = active
+          ? "px-3 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0"
+          : "px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-semibold shrink-0";
+        b.textContent = name;
+        b.onclick = () => { selectedGiftRecipient = name; openGiftSheet(); };
+        recBox.appendChild(b);
+      });
+
+      const grid = $("giftsGrid");
+      grid.innerHTML = "";
+      GIFTS.forEach(g => {
+        const card = document.createElement("button");
+        card.className = "p-2.5 rounded-2xl bg-[#161e3d] border border-white/10 hover:border-amber-400/70 flex flex-col items-center gap-1 active:scale-95 transition";
+        card.innerHTML = `
+          <div class="text-3xl">${g.icon}</div>
+          <div class="text-[11px] font-bold text-white">${g.name}</div>
+          <div class="text-[10px] font-bold text-amber-300">🪙 ${g.price}</div>
+        `;
+        card.onclick = () => sendGift(g);
+        grid.appendChild(card);
+      });
+
+      syncAllUserUI();
+      openOverlay("giftOverlay");
+    }
+
+    function sendGift(gift) {
+      if (state.user.coins < gift.price) {
+        closeOverlay("giftOverlay");
+        showToast("رصيدك غير كافٍ، اشحن عملات من المتجر");
+        return;
+      }
+      state.user.coins -= gift.price;
+      state.user.giftsSent += 1;
+      addXp(gift.xp);
+      closeOverlay("giftOverlay");
+      playTone(880, 0.22);
+
+      // Floating animation
+      const stage = $("giftStage");
+      const el = document.createElement("div");
+      el.className = "gift-anim absolute top-1/2 left-1/2 flex flex-col items-center";
+      el.innerHTML = `
+        <div class="text-7xl drop-shadow-[0_0_25px_rgba(245,158,11,0.75)]">${gift.icon}</div>
+        <div class="mt-2 px-4 py-1 rounded-full gold-grad text-slate-950 text-xs font-black shadow-lg">
+          ${esc(state.user.name)} ← ${esc(selectedGiftRecipient)} (${gift.name})
+        </div>
+      `;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+
+      addRoomMsg(state.user.name, `أرسل ${gift.icon} ${gift.name} إلى ${selectedGiftRecipient}!`, state.user.avatar, state.user.level, true);
+      saveState();
+      syncAllUserUI();
+    }
+
+    // =========================================================================
+    // STORE
+    // =========================================================================
+    function renderStore() {
+      const packBox = $("coinPackages");
+      packBox.innerHTML = "";
+      COIN_PACKS.forEach(p => {
+        const b = document.createElement("button");
+        b.className = "p-3 rounded-2xl glass border border-white/10 hover:border-amber-400/60 text-right flex flex-col gap-1 active:scale-95 transition";
+        b.innerHTML = `
+          <span class="self-start text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${p.bonus}</span>
+          <div class="text-lg font-black text-amber-400 mt-1">🪙 ${p.coins.toLocaleString("en-US")}</div>
+          <div class="mt-1 py-1 rounded-xl gold-grad text-slate-950 text-center text-xs font-black">${p.price} (تجريبي)</div>
+        `;
+        b.onclick = () => {
+          state.user.coins += p.coins;
+          saveState(); syncAllUserUI(); playTone(700, 0.15);
+          showToast(`تم شحن +${p.coins.toLocaleString("en-US")} عملة بنجاح!`);
+        };
+        packBox.appendChild(b);
+      });
+
+      const frameBox = $("framesStore");
+      frameBox.innerHTML = "";
+      FRAMES.forEach(f => {
+        const owned = state.user.ownedFrames.includes(f.id);
+        const equipped = state.user.frame === f.id;
+        const card = document.createElement("button");
+        card.className = `p-3 rounded-2xl glass border text-center flex flex-col items-center gap-2 transition ${equipped ? "border-emerald-400" : "border-white/10"}`;
+        card.innerHTML = `
+          <div class="w-12 h-12 rounded-full bg-[#1c2445] flex items-center justify-center text-xl ${f.id}">${renderAvatar(state.user.avatar)}</div>
+          <div class="text-xs font-bold">${f.name}</div>
+          <div class="w-full py-1 rounded-lg text-[11px] font-bold ${equipped ? "bg-emerald-500/20 text-emerald-300" : (owned ? "bg-purple-500/25 text-purple-200" : "gold-grad text-slate-950")}">
+            ${equipped ? "مُفعّل ✓" : (owned ? "تفعيل" : `🪙 ${f.price}`)}
+          </div>
+        `;
+        card.onclick = () => {
+          if (owned) {
+            state.user.frame = f.id;
+            showToast(`تم تفعيل ${f.name}`);
+          } else if (state.user.coins >= f.price) {
+            state.user.coins -= f.price;
+            state.user.ownedFrames.push(f.id);
+            state.user.frame = f.id;
+            showToast(`تم شراء وتفعيل ${f.name}!`);
+          } else {
+            return showToast("رصيدك غير كافٍ لشراء الإطار");
+          }
+          saveState(); syncAllUserUI(); renderStore();
+        };
+        frameBox.appendChild(card);
+      });
+    }
+
+    function addFreeCoins() {
+      state.user.coins += 1000;
+      saveState(); syncAllUserUI(); playTone(680, 0.14);
+      showToast("تمت إضافة +1,000 عملة تجريبية 🪙");
+    }
+
+    // =========================================================================
+    // MESSAGES (DM)
+    // =========================================================================
+    function renderConversations() {
+      const list = $("conversationsList");
+      list.innerHTML = "";
+      if (!state.conversations.length) {
+        list.innerHTML = `
+          <div class="flex flex-col items-center justify-center text-center py-20 px-6">
+            <div class="w-16 h-16 rounded-2xl bg-[#141a33] border border-white/10 flex items-center justify-center text-3xl mb-3">💬</div>
+            <h3 class="text-sm font-extrabold text-white mb-1">لا توجد محادثات بعد</h3>
+            <p class="text-xs text-slate-400 leading-relaxed max-w-[240px]">ستظهر هنا رسائلك الخاصة عند التواصل مع مستخدمين حقيقيين داخل توب لايف (Top Live).</p>
+          </div>
+        `;
+        return;
+      }
+      state.conversations.forEach(c => {
+        const last = c.messages[c.messages.length - 1];
+        const row = document.createElement("div");
+        row.className = "px-4 py-3 flex items-center gap-3 hover:bg-white/5 cursor-pointer transition";
+        row.innerHTML = `
+          <div class="w-12 h-12 rounded-full bg-[#1c2445] border border-white/10 flex items-center justify-center text-2xl shrink-0">${esc(c.avatar)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">${esc(c.name)}</span>
+              <span class="text-[10px] text-slate-400">${esc(c.time)}</span>
+            </div>
+            <div class="text-xs text-slate-400 truncate mt-0.5">${esc(last ? last.text : "")}</div>
+          </div>
+          ${c.unread ? `<span class="w-5 h-5 rounded-full brand-grad text-[10px] font-bold flex items-center justify-center">${c.unread}</span>` : ""}
+        `;
+        row.onclick = () => openDm(c.id);
+        list.appendChild(row);
+      });
+    }
+
+    function openDm(id) {
+      activeDmId = id;
+      const c = state.conversations.find(x => x.id === id);
+      if (!c) return;
+      c.unread = 0;
+      $("dmAvatar").textContent = c.avatar;
+      $("dmName").textContent = c.name;
+      renderDmMessages(c);
+      $("dmView").classList.add("active");
+    }
+
+    function closeDm() {
+      activeDmId = null;
+      $("dmView").classList.remove("active");
+      renderConversations();
+    }
+
+    function renderDmMessages(c) {
+      const box = $("dmMessages");
+      box.innerHTML = "";
+      c.messages.forEach(m => {
+        const d = document.createElement("div");
+        d.className = `max-w-[78%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${m.me ? "mr-auto brand-grad text-white" : "ml-auto bg-[#161d38] border border-white/10 text-slate-100"}`;
+        d.textContent = m.text;
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    $("dmForm").onsubmit = (e) => {
+      e.preventDefault();
+      const text = $("dmInput").value.trim();
+      if (!text || !activeDmId) return;
+      const c = state.conversations.find(x => x.id === activeDmId);
+      c.messages.push({ me: true, text });
+      c.time = "الآن";
+      $("dmInput").value = "";
+      renderDmMessages(c);
+      saveState();
+    };
+
+    // =========================================================================
+    // SETTINGS
+    // =========================================================================
+    function openSettings() {
+      tempAvatar = state.user.avatar;
+      $("setAvatarPreview").className = `w-20 h-20 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden mb-2 ${state.user.frame}`;
+      $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar);
+      $("setName").value = state.user.name;
+      $("setBio").value = state.user.bio;
+      $("setSound").checked = state.user.sound;
+
+      const grid = $("setPresetAvatars");
+      grid.innerHTML = "";
+      PRESET_AVATARS.forEach(em => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `aspect-square rounded-full bg-[#161d38] flex items-center justify-center text-lg border-2 ${tempAvatar === em ? "border-emerald-400" : "border-transparent"}`;
+        b.textContent = em;
+        b.onclick = () => {
+          tempAvatar = em;
+          $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar);
+          openSettings();
+        };
+        grid.appendChild(b);
+      });
+      openOverlay("settingsOverlay");
+    }
+
+    $("setAvatarFile").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        tempAvatar = ev.target.result;
+        $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function saveSettings() {
+      const name = $("setName").value.trim();
+      if (name) state.user.name = name;
+      state.user.avatar = tempAvatar;
+      state.user.bio = $("setBio").value.trim();
+      state.user.sound = $("setSound").checked;
+      saveState();
+      syncAllUserUI();
+      if (activeRoom && mySeatIndex !== -1) {
+        activeRoom.seats[mySeatIndex].name = state.user.name;
+        activeRoom.seats[mySeatIndex].avatar = state.user.avatar;
+        renderStage();
+      }
+      closeOverlay("settingsOverlay");
+      showToast("تم حفظ إعدادات الحساب ✓");
+    }
+
+    // INIT
+    syncAllUserUI();
+    renderCategories();
+    renderRooms();
+    renderConversations();
+  </script>
+</body>
+</html>
