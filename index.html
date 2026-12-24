@@ -596,6 +596,7 @@
     let currentCategory = "الكل";
     let activeRoom = null;
     let mySeatIndex = -1;
+    let seatBusy = false;
     let selectedGiftRecipient = "الجميع";
     let selectedRoomIcon = ROOM_ICONS[0];
     let tempAvatar = state.user.avatar;
@@ -974,13 +975,16 @@
           handleVoiceSignal(payload);
         })
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "rooms", filter: `id=eq.${roomId}` }, (payload) => {
-          if (!activeRoom || String(activeRoom.id) !== String(roomId) || !payload.new) return;
+          if (!activeRoom || String(activeRoom.id) !== String(roomId) || !payload.new || seatBusy) return;
           const updated = mapDbRoom(payload.new);
           activeRoom.seats = updated.seats;
           activeRoom.count = updated.count;
-          if (mySeatIndex !== -1 && (!activeRoom.seats[mySeatIndex] || activeRoom.seats[mySeatIndex].name !== state.user.name)) {
+          const foundSeat = activeRoom.seats.findIndex(s => s && s.name === state.user.name);
+          if (foundSeat === -1 && mySeatIndex !== -1) {
             mySeatIndex = -1;
             stopMic();
+          } else if (foundSeat !== -1) {
+            mySeatIndex = foundSeat;
           }
           $("activeRoomCount").textContent = activeRoom.count;
           renderStage();
@@ -1201,6 +1205,7 @@
       if (!activeRoom) return;
       activeRoom.seats = normalizeSeats(activeRoom.seats);
       mySeatIndex = -1;
+      seatBusy = false;
       mutedSeats.clear();
       seenMessageIds.clear();
       stopMic();
@@ -1237,6 +1242,7 @@
       stopMic();
       activeRoom = null;
       mySeatIndex = -1;
+      seatBusy = false;
       $("emojiBar").classList.add("hidden");
       $("roomView").classList.remove("active");
       await syncRoomsFromDb();
@@ -1309,31 +1315,49 @@
     }
 
     async function onSeatClick(idx) {
-      if (!activeRoom) return;
+      if (!activeRoom || seatBusy) return;
       const occupant = activeRoom.seats[idx];
+
       if (idx === mySeatIndex) {
-        activeRoom.seats[idx] = null;
-        mySeatIndex = -1;
-        stopMic();
-        renderStage();
-        await updateSeatsDb(activeRoom.id, activeRoom.seats);
-        await sendMessageDb(activeRoom.id, "النظام", "🔔", `${state.user.name} نزل من المايك`);
+        seatBusy = true;
+        try {
+          activeRoom.seats[idx] = null;
+          mySeatIndex = -1;
+          stopMic();
+          renderStage();
+          await updateSeatsDb(activeRoom.id, activeRoom.seats);
+          await sendMessageDb(activeRoom.id, "النظام", "🔔", `${state.user.name} نزل من المايك`);
+        } finally {
+          seatBusy = false;
+        }
         return;
       }
+
       if (occupant) { openSeatAction(occupant, idx); return; }
-      if (mySeatIndex !== -1) activeRoom.seats[mySeatIndex] = null;
-      activeRoom.seats[idx] = {
-        name: state.user.name,
-        avatar: typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar,
-        level: state.user.level,
-        frame: state.user.frame
-      };
-      mySeatIndex = idx;
-      playTone(620, 0.1);
-      renderStage();
-      sendVoiceSignal({ type: "announce" });
-      await updateSeatsDb(activeRoom.id, activeRoom.seats);
-      await sendMessageDb(activeRoom.id, "النظام", "🎙️", `صعد ${state.user.name} على مايك رقم ${idx + 1}`);
+
+      seatBusy = true;
+      try {
+        activeRoom.seats = activeRoom.seats.map((seat, i) =>
+          i !== idx && seat && seat.name === state.user.name ? null : seat
+        );
+        if (mySeatIndex !== -1 && mySeatIndex !== idx) {
+          activeRoom.seats[mySeatIndex] = null;
+        }
+        activeRoom.seats[idx] = {
+          name: state.user.name,
+          avatar: typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar,
+          level: state.user.level,
+          frame: state.user.frame
+        };
+        mySeatIndex = idx;
+        playTone(620, 0.1);
+        renderStage();
+        sendVoiceSignal({ type: "announce" });
+        await updateSeatsDb(activeRoom.id, activeRoom.seats);
+        await sendMessageDb(activeRoom.id, "النظام", "🎙️", `صعد ${state.user.name} على مايك رقم ${idx + 1}`);
+      } finally {
+        seatBusy = false;
+      }
     }
 
     function openSeatAction(person, seatIdx = -1) {
