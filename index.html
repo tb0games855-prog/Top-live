@@ -188,6 +188,7 @@
   <div class="app-shell">
     <div id="toast" class="toast">تم التنفيذ</div>
     <div id="giftStage" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
+    <div id="remoteAudioContainer" class="hidden"></div>
 
     <!-- ==================== 1. MAIN TABS WRAPPER ==================== -->
     <div id="mainAppView" class="flex flex-col flex-1 min-h-0">
@@ -527,6 +528,20 @@
     const seenMessageIds = new Set();
 
     // =========================================================================
+    // WEBRTC VOICE MESH CONFIG
+    // =========================================================================
+    const RTC_CONFIG = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+    const myPeerId = "peer_" + Math.random().toString(36).slice(2, 10);
+    const peerConnections = new Map();
+    const peerSeatMap = new Map();
+    const remoteAudioEls = new Map();
+
+    // =========================================================================
     // DATA & STATE
     // =========================================================================
     const STORAGE_KEY = "top_live_app_v1";
@@ -641,12 +656,8 @@
     function ensureAudioContext() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
-      if (!sharedAudioCtx) {
-        sharedAudioCtx = new Ctx();
-      }
-      if (sharedAudioCtx.state === "suspended") {
-        sharedAudioCtx.resume().catch(() => {});
-      }
+      if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+      if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
       return sharedAudioCtx;
     }
 
@@ -660,6 +671,9 @@
         src.connect(ctx.destination);
         src.start(0);
       } catch (_) {}
+      remoteAudioEls.forEach(audio => {
+        if (audio.srcObject) audio.play().catch(() => {});
+      });
     }
 
     document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
@@ -714,12 +728,8 @@
     function extractGiftInfo(text = "") {
       const str = String(text || "");
       const match = str.match(/أرسل\s+(\S+)\s+(.+?)\s+إلى\s+(.+?)!?$/);
-      if (match) {
-        return { isGift: true, icon: match[1], name: match[2], recipient: match[3] };
-      }
-      if (str.includes("أرسل ")) {
-        return { isGift: true, icon: "🎁", name: "هدية", recipient: "الجميع" };
-      }
+      if (match) return { isGift: true, icon: match[1], name: match[2], recipient: match[3] };
+      if (str.includes("أرسل ")) return { isGift: true, icon: "🎁", name: "هدية", recipient: "الجميع" };
       return { isGift: false };
     }
 
@@ -736,6 +746,144 @@
       `;
       stage.appendChild(el);
       setTimeout(() => el.remove(), 2500);
+    }
+
+    // =========================================================================
+    // WEBRTC VOICE MESH HELPERS
+    // =========================================================================
+    function sendVoiceSignal(payload) {
+      if (!roomChannel || !activeRoom) return;
+      roomChannel.send({
+        type: "broadcast",
+        event: "webrtc-signal",
+        payload: { ...payload, from: myPeerId, seatIndex: mySeatIndex }
+      });
+    }
+
+    function applyRemoteMuteStates() {
+      peerSeatMap.forEach((seatIdx, peerId) => {
+        const audioEl = remoteAudioEls.get(peerId);
+        if (audioEl) audioEl.muted = mutedSeats.has(seatIdx);
+      });
+    }
+
+    function closePeerConnection(peerId) {
+      const pc = peerConnections.get(peerId);
+      if (pc) {
+        pc.ontrack = null;
+        pc.onicecandidate = null;
+        pc.close();
+        peerConnections.delete(peerId);
+      }
+      peerSeatMap.delete(peerId);
+      const audioEl = remoteAudioEls.get(peerId);
+      if (audioEl) {
+        audioEl.srcObject = null;
+        audioEl.remove();
+        remoteAudioEls.delete(peerId);
+      }
+    }
+
+    function cleanupVoicePeers() {
+      [...peerConnections.keys()].forEach(closePeerConnection);
+    }
+
+    function createPeerConnection(remotePeerId, remoteSeatIndex = -1) {
+      if (peerConnections.has(remotePeerId)) {
+        const existing = peerConnections.get(remotePeerId);
+        if (remoteSeatIndex !== -1) peerSeatMap.set(remotePeerId, remoteSeatIndex);
+        return existing;
+      }
+
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      peerConnections.set(remotePeerId, pc);
+      if (remoteSeatIndex !== -1) peerSeatMap.set(remotePeerId, remoteSeatIndex);
+
+      if (micStream) {
+        micStream.getTracks().forEach(track => pc.addTrack(track, micStream));
+      }
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          sendVoiceSignal({ to: remotePeerId, type: "candidate", candidate: ev.candidate });
+        }
+      };
+
+      pc.ontrack = (ev) => {
+        const stream = ev.streams && ev.streams[0];
+        if (!stream) return;
+        let audioEl = remoteAudioEls.get(remotePeerId);
+        if (!audioEl) {
+          audioEl = document.createElement("audio");
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          $("remoteAudioContainer").appendChild(audioEl);
+          remoteAudioEls.set(remotePeerId, audioEl);
+        }
+        audioEl.srcObject = stream;
+        const seatIdx = peerSeatMap.get(remotePeerId);
+        audioEl.muted = seatIdx !== undefined ? mutedSeats.has(seatIdx) : false;
+        audioEl.play().catch(() => {});
+      };
+
+      return pc;
+    }
+
+    async function callPeer(remotePeerId, remoteSeatIndex = -1) {
+      if (!micStream || remotePeerId === myPeerId) return;
+      const pc = createPeerConnection(remotePeerId, remoteSeatIndex);
+      const offer = await pc.createOffer({ offerToReceiveAudio: true });
+      await pc.setLocalDescription(offer);
+      sendVoiceSignal({ to: remotePeerId, type: "offer", sdp: pc.localDescription });
+    }
+
+    async function handleVoiceSignal(msg) {
+      if (!msg || !msg.from || msg.from === myPeerId) return;
+      if (msg.to && msg.to !== myPeerId) return;
+
+      if (msg.type === "announce") {
+        if (typeof msg.seatIndex === "number" && msg.seatIndex !== -1) {
+          peerSeatMap.set(msg.from, msg.seatIndex);
+          applyRemoteMuteStates();
+        }
+        if (micEnabled && micStream) {
+          await callPeer(msg.from, msg.seatIndex);
+        }
+        return;
+      }
+
+      if (msg.type === "bye") {
+        closePeerConnection(msg.from);
+        return;
+      }
+
+      if (msg.type === "offer" && msg.sdp) {
+        const pc = createPeerConnection(msg.from, msg.seatIndex);
+        await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        if (micStream) {
+          const senders = pc.getSenders().map(s => s.track).filter(Boolean);
+          micStream.getTracks().forEach(t => {
+            if (!senders.includes(t)) pc.addTrack(t, micStream);
+          });
+        }
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendVoiceSignal({ to: msg.from, type: "answer", sdp: pc.localDescription });
+        return;
+      }
+
+      if (msg.type === "answer" && msg.sdp) {
+        const pc = peerConnections.get(msg.from);
+        if (pc) await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        return;
+      }
+
+      if (msg.type === "candidate" && msg.candidate) {
+        const pc = peerConnections.get(msg.from);
+        if (pc) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (_) {}
+        }
+      }
     }
 
     function normalizeSeats(rawSeats) {
@@ -755,12 +903,7 @@
         icon: "🎙️",
         count: Math.max(1, occupied + 1),
         locked: false,
-        host: {
-          name: row.host_name || "المضيف",
-          avatar: "👑",
-          level: 1,
-          frame: "frame-gold"
-        },
+        host: { name: row.host_name || "المضيف", avatar: "👑", level: 1, frame: "frame-gold" },
         seats
       };
     }
@@ -770,10 +913,7 @@
     // =========================================================================
     async function syncRoomsFromDb() {
       if (!sb) return;
-      const { data, error } = await sb
-        .from("rooms")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error } = await sb.from("rooms").select("*").order("created_at", { ascending: false });
       if (!error && Array.isArray(data)) {
         state.rooms = data.map(mapDbRoom);
         saveState();
@@ -783,15 +923,8 @@
 
     async function createRoomDb(title, category, hostName, seats) {
       if (!sb) return { error: { message: "عميل Supabase غير مهيأ" } };
-      const { data, error } = await sb
-        .from("rooms")
-        .insert({ title, category, host_name: hostName, seats })
-        .select()
-        .single();
-      if (error) {
-        console.error("createRoomDb:", error);
-        return { error };
-      }
+      const { data, error } = await sb.from("rooms").insert({ title, category, host_name: hostName, seats }).select().single();
+      if (error) { console.error("createRoomDb:", error); return { error }; }
       return { room: mapDbRoom(data) };
     }
 
@@ -803,26 +936,14 @@
 
     async function fetchMessagesDb(roomId) {
       if (!sb) return [];
-      const { data, error } = await sb
-        .from("messages")
-        .select("*")
-        .eq("room_id", roomId)
-        .order("created_at", { ascending: true });
+      const { data, error } = await sb.from("messages").select("*").eq("room_id", roomId).order("created_at", { ascending: true });
       return error ? [] : (data || []);
     }
 
     async function sendMessageDb(roomId, senderName, senderAvatar, text) {
       if (!sb) return false;
-      const { error } = await sb.from("messages").insert({
-        room_id: roomId,
-        sender_name: senderName,
-        sender_avatar: senderAvatar,
-        text
-      });
-      if (error) {
-        console.error("sendMessageDb:", error);
-        return false;
-      }
+      const { error } = await sb.from("messages").insert({ room_id: roomId, sender_name: senderName, sender_avatar: senderAvatar, text });
+      if (error) { console.error("sendMessageDb:", error); return false; }
       return true;
     }
 
@@ -830,13 +951,9 @@
       if (!sb || lobbyChannel) return;
       lobbyChannel = sb
         .channel("lobby-rooms")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "rooms" },
-          async () => {
-            await syncRoomsFromDb();
-          }
-        )
+        .on("postgres_changes", { event: "*", schema: "public", table: "rooms" }, async () => {
+          await syncRoomsFromDb();
+        })
         .subscribe();
     }
 
@@ -845,6 +962,7 @@
         sb.removeChannel(roomChannel);
         roomChannel = null;
       }
+      cleanupVoicePeers();
     }
 
     function subscribeRoomRealtime(roomId) {
@@ -852,38 +970,37 @@
       if (!sb) return;
       roomChannel = sb
         .channel("room-" + roomId)
-        .on(
-          "postgres_changes",
-          { event: "UPDATE", schema: "public", table: "rooms", filter: `id=eq.${roomId}` },
-          (payload) => {
-            if (!activeRoom || String(activeRoom.id) !== String(roomId) || !payload.new) return;
-            const updated = mapDbRoom(payload.new);
-            activeRoom.seats = updated.seats;
-            activeRoom.count = updated.count;
-            if (mySeatIndex !== -1 && (!activeRoom.seats[mySeatIndex] || activeRoom.seats[mySeatIndex].name !== state.user.name)) {
-              mySeatIndex = -1;
-              stopMic();
-            }
-            $("activeRoomCount").textContent = activeRoom.count;
-            renderStage();
+        .on("broadcast", { event: "webrtc-signal" }, ({ payload }) => {
+          handleVoiceSignal(payload);
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "rooms", filter: `id=eq.${roomId}` }, (payload) => {
+          if (!activeRoom || String(activeRoom.id) !== String(roomId) || !payload.new) return;
+          const updated = mapDbRoom(payload.new);
+          activeRoom.seats = updated.seats;
+          activeRoom.count = updated.count;
+          if (mySeatIndex !== -1 && (!activeRoom.seats[mySeatIndex] || activeRoom.seats[mySeatIndex].name !== state.user.name)) {
+            mySeatIndex = -1;
+            stopMic();
           }
-        )
-        .on(
-          "postgres_changes",
-          { event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${roomId}` },
-          (payload) => {
-            const m = payload.new;
-            if (!m || seenMessageIds.has(m.id)) return;
-            seenMessageIds.add(m.id);
-            const giftInfo = extractGiftInfo(m.text);
-            addRoomMsg(m.sender_name, m.text, m.sender_avatar || "👤", 1, giftInfo.isGift);
-            if (giftInfo.isGift) {
-              playGiftSound(giftInfo.icon);
-              triggerGiftAnimation(m.sender_name, giftInfo.recipient, giftInfo.name, giftInfo.icon);
-            }
+          $("activeRoomCount").textContent = activeRoom.count;
+          renderStage();
+        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${roomId}` }, (payload) => {
+          const m = payload.new;
+          if (!m || seenMessageIds.has(m.id)) return;
+          seenMessageIds.add(m.id);
+          const giftInfo = extractGiftInfo(m.text);
+          addRoomMsg(m.sender_name, m.text, m.sender_avatar || "👤", 1, giftInfo.isGift);
+          if (giftInfo.isGift) {
+            playGiftSound(giftInfo.icon);
+            triggerGiftAnimation(m.sender_name, giftInfo.recipient, giftInfo.name, giftInfo.icon);
           }
-        )
-        .subscribe();
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            sendVoiceSignal({ type: "announce" });
+          }
+        });
     }
 
     // =========================================================================
@@ -959,11 +1076,7 @@
           ? "px-3.5 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0 shadow shadow-purple-600/30"
           : "px-3.5 py-1 rounded-full bg-[#141a33] border border-white/10 text-slate-300 text-xs font-semibold shrink-0";
         btn.textContent = cat;
-        btn.onclick = () => {
-          currentCategory = cat;
-          renderCategories();
-          renderRooms();
-        };
+        btn.onclick = () => { currentCategory = cat; renderCategories(); renderRooms(); };
         bar.appendChild(btn);
       });
     }
@@ -1057,8 +1170,7 @@
       if (sb) {
         const res = await createRoomDb(title, category, state.user.name, emptySeats);
         if (!res || !res.room) {
-          const msg = res?.error?.message || "تعذر إنشاء الروم في قاعدة البيانات";
-          return showToast(msg);
+          return showToast(res?.error?.message || "تعذر إنشاء الروم في قاعدة البيانات");
         }
         roomObj = res.room;
         roomObj.icon = selectedRoomIcon;
@@ -1066,13 +1178,8 @@
         roomObj.host = { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame };
       } else {
         roomObj = {
-          id: "r" + Date.now(),
-          title,
-          category,
-          tag: category,
-          icon: selectedRoomIcon,
-          count: 1,
-          locked: Boolean(pin),
+          id: "r" + Date.now(), title, category, tag: category, icon: selectedRoomIcon,
+          count: 1, locked: Boolean(pin),
           host: { name: state.user.name, avatar: state.user.avatar, level: state.user.level, frame: state.user.frame },
           seats: emptySeats
         };
@@ -1121,6 +1228,7 @@
     }
 
     async function leaveRoom() {
+      sendVoiceSignal({ type: "bye" });
       if (mySeatIndex !== -1 && activeRoom) {
         activeRoom.seats[mySeatIndex] = null;
         await updateSeatsDb(activeRoom.id, activeRoom.seats);
@@ -1147,16 +1255,9 @@
     function toggleFollowRoom() {
       if (!activeRoom) return;
       const idx = state.user.followedRooms.indexOf(activeRoom.id);
-      if (idx === -1) {
-        state.user.followedRooms.push(activeRoom.id);
-        showToast("تمت متابعة الروم");
-      } else {
-        state.user.followedRooms.splice(idx, 1);
-        showToast("تم إلغاء المتابعة");
-      }
-      saveState();
-      updateFollowBtn();
-      syncAllUserUI();
+      if (idx === -1) { state.user.followedRooms.push(activeRoom.id); showToast("تمت متابعة الروم"); }
+      else { state.user.followedRooms.splice(idx, 1); showToast("تم إلغاء المتابعة"); }
+      saveState(); updateFollowBtn(); syncAllUserUI();
     }
 
     function renderStage() {
@@ -1219,10 +1320,7 @@
         await sendMessageDb(activeRoom.id, "النظام", "🔔", `${state.user.name} نزل من المايك`);
         return;
       }
-      if (occupant) {
-        openSeatAction(occupant, idx);
-        return;
-      }
+      if (occupant) { openSeatAction(occupant, idx); return; }
       if (mySeatIndex !== -1) activeRoom.seats[mySeatIndex] = null;
       activeRoom.seats[idx] = {
         name: state.user.name,
@@ -1233,6 +1331,7 @@
       mySeatIndex = idx;
       playTone(620, 0.1);
       renderStage();
+      sendVoiceSignal({ type: "announce" });
       await updateSeatsDb(activeRoom.id, activeRoom.seats);
       await sendMessageDb(activeRoom.id, "النظام", "🎙️", `صعد ${state.user.name} على مايك رقم ${idx + 1}`);
     }
@@ -1242,16 +1341,13 @@
       $("saAvatar").innerHTML = renderAvatar(person.avatar);
       $("saName").textContent = person.name;
       $("saLevel").textContent = `المستوى Lv.${person.level || 1}`;
-      $("saGiftBtn").onclick = () => {
-        closeOverlay("seatActionOverlay");
-        selectedGiftRecipient = person.name;
-        openGiftSheet();
-      };
+      $("saGiftBtn").onclick = () => { closeOverlay("seatActionOverlay"); selectedGiftRecipient = person.name; openGiftSheet(); };
       $("saMuteBtn").textContent = (seatIdx !== -1 && mutedSeats.has(seatIdx)) ? "🔊 إلغاء الكتم المحلي" : "🔇 كتم صوته محلياً";
       $("saMuteBtn").onclick = () => {
         if (seatIdx !== -1) {
           if (mutedSeats.has(seatIdx)) mutedSeats.delete(seatIdx);
           else mutedSeats.add(seatIdx);
+          applyRemoteMuteStates();
           renderStage();
         }
         closeOverlay("seatActionOverlay");
@@ -1268,12 +1364,16 @@
           if (!micStream) {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error();
             micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            peerConnections.forEach(pc => {
+              micStream.getTracks().forEach(track => pc.addTrack(track, micStream));
+            });
           }
           micStream.getAudioTracks().forEach(t => t.enabled = true);
           micEnabled = true;
           updateMicBtn();
           renderStage();
-          showToast("تم تشغيل المايكروفون");
+          sendVoiceSignal({ type: "announce" });
+          showToast("تم تشغيل البث الصوتي الحي 🎙️");
         } catch (e) {
           showToast("تعذر الوصول للمايكروفون (تأكد من https والصلاحية)");
         }
@@ -1287,10 +1387,8 @@
     }
 
     function stopMic() {
-      if (micStream) {
-        micStream.getTracks().forEach(t => t.stop());
-        micStream = null;
-      }
+      sendVoiceSignal({ type: "bye" });
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
       micEnabled = false;
       updateMicBtn();
     }
@@ -1336,7 +1434,6 @@
       const safeAvatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
       $("roomChatInput").value = "";
       $("emojiBar").classList.add("hidden");
-
       if (sb) {
         const ok = await sendMessageDb(activeRoom.id, state.user.name, safeAvatar, text);
         if (!ok) addRoomMsg(state.user.name, text, state.user.avatar, state.user.level);
@@ -1371,13 +1468,10 @@
       const recipients = ["الجميع", activeRoom.host.name, ...activeRoom.seats.filter(Boolean).map(s => s.name)];
       const unique = [...new Set(recipients)];
       if (!unique.includes(selectedGiftRecipient)) selectedGiftRecipient = "الجميع";
-
       unique.forEach(name => {
         const b = document.createElement("button");
         const active = name === selectedGiftRecipient;
-        b.className = active
-          ? "px-3 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0"
-          : "px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-semibold shrink-0";
+        b.className = active ? "px-3 py-1 rounded-full brand-grad text-white text-xs font-bold shrink-0" : "px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-semibold shrink-0";
         b.textContent = name;
         b.onclick = () => { selectedGiftRecipient = name; openGiftSheet(); };
         recBox.appendChild(b);
@@ -1388,33 +1482,23 @@
       GIFTS.forEach(g => {
         const card = document.createElement("button");
         card.className = "p-2.5 rounded-2xl bg-[#161e3d] border border-white/10 hover:border-amber-400/70 flex flex-col items-center gap-1 active:scale-95 transition";
-        card.innerHTML = `
-          <div class="text-3xl">${g.icon}</div>
-          <div class="text-[11px] font-bold text-white">${g.name}</div>
-          <div class="text-[10px] font-bold text-amber-300">🪙 ${g.price}</div>
-        `;
+        card.innerHTML = `<div class="text-3xl">${g.icon}</div><div class="text-[11px] font-bold text-white">${g.name}</div><div class="text-[10px] font-bold text-amber-300">🪙 ${g.price}</div>`;
         card.onclick = () => sendGift(g);
         grid.appendChild(card);
       });
-
       syncAllUserUI();
       openOverlay("giftOverlay");
     }
 
     async function sendGift(gift) {
       unlockAudioOnGesture();
-      if (state.user.coins < gift.price) {
-        closeOverlay("giftOverlay");
-        showToast("رصيدك غير كافٍ، اشحن عملات من المتجر");
-        return;
-      }
+      if (state.user.coins < gift.price) { closeOverlay("giftOverlay"); return showToast("رصيدك غير كافٍ، اشحن عملات من المتجر"); }
       state.user.coins -= gift.price;
       state.user.giftsSent += 1;
       addXp(gift.xp);
       closeOverlay("giftOverlay");
       playGiftSound(gift.icon);
       triggerGiftAnimation(state.user.name, selectedGiftRecipient, gift.name, gift.icon);
-
       const giftText = `أرسل ${gift.icon} ${gift.name} إلى ${selectedGiftRecipient}!`;
       if (sb && activeRoom) {
         const safeAvatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
@@ -1428,7 +1512,7 @@
     }
 
     // =========================================================================
-    // STORE
+    // STORE, DM, SETTINGS & INIT
     // =========================================================================
     function renderStore() {
       const packBox = $("coinPackages");
@@ -1436,16 +1520,8 @@
       COIN_PACKS.forEach(p => {
         const b = document.createElement("button");
         b.className = "p-3 rounded-2xl glass border border-white/10 hover:border-amber-400/60 text-right flex flex-col gap-1 active:scale-95 transition";
-        b.innerHTML = `
-          <span class="self-start text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${p.bonus}</span>
-          <div class="text-lg font-black text-amber-400 mt-1">🪙 ${p.coins.toLocaleString("en-US")}</div>
-          <div class="mt-1 py-1 rounded-xl gold-grad text-slate-950 text-center text-xs font-black">${p.price} (تجريبي)</div>
-        `;
-        b.onclick = () => {
-          state.user.coins += p.coins;
-          saveState(); syncAllUserUI(); playTone(700, 0.15);
-          showToast(`تم شحن +${p.coins.toLocaleString("en-US")} عملة بنجاح!`);
-        };
+        b.innerHTML = `<span class="self-start text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${p.bonus}</span><div class="text-lg font-black text-amber-400 mt-1">🪙 ${p.coins.toLocaleString("en-US")}</div><div class="mt-1 py-1 rounded-xl gold-grad text-slate-950 text-center text-xs font-black">${p.price} (تجريبي)</div>`;
+        b.onclick = () => { state.user.coins += p.coins; saveState(); syncAllUserUI(); playTone(700, 0.15); showToast(`تم شحن +${p.coins.toLocaleString("en-US")} عملة بنجاح!`); };
         packBox.appendChild(b);
       });
 
@@ -1456,117 +1532,41 @@
         const equipped = state.user.frame === f.id;
         const card = document.createElement("button");
         card.className = `p-3 rounded-2xl glass border text-center flex flex-col items-center gap-2 transition ${equipped ? "border-emerald-400" : "border-white/10"}`;
-        card.innerHTML = `
-          <div class="w-12 h-12 rounded-full bg-[#1c2445] flex items-center justify-center text-xl ${f.id}">${renderAvatar(state.user.avatar)}</div>
-          <div class="text-xs font-bold">${f.name}</div>
-          <div class="w-full py-1 rounded-lg text-[11px] font-bold ${equipped ? "bg-emerald-500/20 text-emerald-300" : (owned ? "bg-purple-500/25 text-purple-200" : "gold-grad text-slate-950")}">
-            ${equipped ? "مُفعّل ✓" : (owned ? "تفعيل" : `🪙 ${f.price}`)}
-          </div>
-        `;
+        card.innerHTML = `<div class="w-12 h-12 rounded-full bg-[#1c2445] flex items-center justify-center text-xl ${f.id}">${renderAvatar(state.user.avatar)}</div><div class="text-xs font-bold">${f.name}</div><div class="w-full py-1 rounded-lg text-[11px] font-bold ${equipped ? "bg-emerald-500/20 text-emerald-300" : (owned ? "bg-purple-500/25 text-purple-200" : "gold-grad text-slate-950")}">${equipped ? "مُفعّل ✓" : (owned ? "تفعيل" : `🪙 ${f.price}`)}</div>`;
         card.onclick = () => {
-          if (owned) {
-            state.user.frame = f.id;
-            showToast(`تم تفعيل ${f.name}`);
-          } else if (state.user.coins >= f.price) {
-            state.user.coins -= f.price;
-            state.user.ownedFrames.push(f.id);
-            state.user.frame = f.id;
-            showToast(`تم شراء وتفعيل ${f.name}!`);
-          } else {
-            return showToast("رصيدك غير كافٍ لشراء الإطار");
-          }
+          if (owned) { state.user.frame = f.id; showToast(`تم تفعيل ${f.name}`); }
+          else if (state.user.coins >= f.price) { state.user.coins -= f.price; state.user.ownedFrames.push(f.id); state.user.frame = f.id; showToast(`تم شراء وتفعيل ${f.name}!`); }
+          else return showToast("رصيدك غير كافٍ لشراء الإطار");
           saveState(); syncAllUserUI(); renderStore();
         };
         frameBox.appendChild(card);
       });
     }
 
-    function addFreeCoins() {
-      state.user.coins += 1000;
-      saveState(); syncAllUserUI(); playTone(680, 0.14);
-      showToast("تمت إضافة +1,000 عملة تجريبية 🪙");
-    }
+    function addFreeCoins() { state.user.coins += 1000; saveState(); syncAllUserUI(); playTone(680, 0.14); showToast("تمت إضافة +1,000 عملة تجريبية 🪙"); }
 
-    // =========================================================================
-    // MESSAGES (DM)
-    // =========================================================================
     function renderConversations() {
       const list = $("conversationsList");
       list.innerHTML = "";
       if (!state.conversations.length) {
-        list.innerHTML = `
-          <div class="flex flex-col items-center justify-center text-center py-20 px-6">
-            <div class="w-16 h-16 rounded-2xl bg-[#141a33] border border-white/10 flex items-center justify-center text-3xl mb-3">💬</div>
-            <h3 class="text-sm font-extrabold text-white mb-1">لا توجد محادثات بعد</h3>
-            <p class="text-xs text-slate-400 leading-relaxed max-w-[240px]">ستظهر هنا رسائلك الخاصة عند التواصل مع مستخدمين حقيقيين داخل توب لايف (Top Live).</p>
-          </div>
-        `;
+        list.innerHTML = `<div class="flex flex-col items-center justify-center text-center py-20 px-6"><div class="w-16 h-16 rounded-2xl bg-[#141a33] border border-white/10 flex items-center justify-center text-3xl mb-3">💬</div><h3 class="text-sm font-extrabold text-white mb-1">لا توجد محادثات بعد</h3><p class="text-xs text-slate-400 leading-relaxed max-w-[240px]">ستظهر هنا رسائلك الخاصة عند التواصل مع مستخدمين حقيقيين داخل توب لايف (Top Live).</p></div>`;
         return;
       }
       state.conversations.forEach(c => {
         const last = c.messages[c.messages.length - 1];
         const row = document.createElement("div");
         row.className = "px-4 py-3 flex items-center gap-3 hover:bg-white/5 cursor-pointer transition";
-        row.innerHTML = `
-          <div class="w-12 h-12 rounded-full bg-[#1c2445] border border-white/10 flex items-center justify-center text-2xl shrink-0">${esc(c.avatar)}</div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-bold">${esc(c.name)}</span>
-              <span class="text-[10px] text-slate-400">${esc(c.time)}</span>
-            </div>
-            <div class="text-xs text-slate-400 truncate mt-0.5">${esc(last ? last.text : "")}</div>
-          </div>
-          ${c.unread ? `<span class="w-5 h-5 rounded-full brand-grad text-[10px] font-bold flex items-center justify-center">${c.unread}</span>` : ""}
-        `;
+        row.innerHTML = `<div class="w-12 h-12 rounded-full bg-[#1c2445] border border-white/10 flex items-center justify-center text-2xl shrink-0">${esc(c.avatar)}</div><div class="flex-1 min-w-0"><div class="flex items-center justify-between"><span class="text-sm font-bold">${esc(c.name)}</span><span class="text-[10px] text-slate-400">${esc(c.time)}</span></div><div class="text-xs text-slate-400 truncate mt-0.5">${esc(last ? last.text : "")}</div></div>`;
         row.onclick = () => openDm(c.id);
         list.appendChild(row);
       });
     }
 
-    function openDm(id) {
-      activeDmId = id;
-      const c = state.conversations.find(x => x.id === id);
-      if (!c) return;
-      c.unread = 0;
-      $("dmAvatar").textContent = c.avatar;
-      $("dmName").textContent = c.name;
-      renderDmMessages(c);
-      $("dmView").classList.add("active");
-    }
+    function openDm(id) { activeDmId = id; const c = state.conversations.find(x => x.id === id); if (!c) return; c.unread = 0; $("dmAvatar").textContent = c.avatar; $("dmName").textContent = c.name; renderDmMessages(c); $("dmView").classList.add("active"); }
+    function closeDm() { activeDmId = null; $("dmView").classList.remove("active"); renderConversations(); }
+    function renderDmMessages(c) { const box = $("dmMessages"); box.innerHTML = ""; c.messages.forEach(m => { const d = document.createElement("div"); d.className = `max-w-[78%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${m.me ? "mr-auto brand-grad text-white" : "ml-auto bg-[#161d38] border border-white/10 text-slate-100"}`; d.textContent = m.text; box.appendChild(d); }); box.scrollTop = box.scrollHeight; }
+    $("dmForm").onsubmit = (e) => { e.preventDefault(); const text = $("dmInput").value.trim(); if (!text || !activeDmId) return; const c = state.conversations.find(x => x.id === activeDmId); c.messages.push({ me: true, text }); c.time = "الآن"; $("dmInput").value = ""; renderDmMessages(c); saveState(); };
 
-    function closeDm() {
-      activeDmId = null;
-      $("dmView").classList.remove("active");
-      renderConversations();
-    }
-
-    function renderDmMessages(c) {
-      const box = $("dmMessages");
-      box.innerHTML = "";
-      c.messages.forEach(m => {
-        const d = document.createElement("div");
-        d.className = `max-w-[78%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${m.me ? "mr-auto brand-grad text-white" : "ml-auto bg-[#161d38] border border-white/10 text-slate-100"}`;
-        d.textContent = m.text;
-        box.appendChild(d);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    $("dmForm").onsubmit = (e) => {
-      e.preventDefault();
-      const text = $("dmInput").value.trim();
-      if (!text || !activeDmId) return;
-      const c = state.conversations.find(x => x.id === activeDmId);
-      c.messages.push({ me: true, text });
-      c.time = "الآن";
-      $("dmInput").value = "";
-      renderDmMessages(c);
-      saveState();
-    };
-
-    // =========================================================================
-    // SETTINGS
-    // =========================================================================
     function openSettings() {
       tempAvatar = state.user.avatar;
       $("setAvatarPreview").className = `w-20 h-20 rounded-full mx-auto bg-[#1c2445] flex items-center justify-center text-3xl overflow-hidden mb-2 ${state.user.frame}`;
@@ -1574,7 +1574,6 @@
       $("setName").value = state.user.name;
       $("setBio").value = state.user.bio;
       $("setSound").checked = state.user.sound;
-
       const grid = $("setPresetAvatars");
       grid.innerHTML = "";
       PRESET_AVATARS.forEach(em => {
@@ -1582,11 +1581,7 @@
         b.type = "button";
         b.className = `aspect-square rounded-full bg-[#161d38] flex items-center justify-center text-lg border-2 ${tempAvatar === em ? "border-emerald-400" : "border-transparent"}`;
         b.textContent = em;
-        b.onclick = () => {
-          tempAvatar = em;
-          $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar);
-          openSettings();
-        };
+        b.onclick = () => { tempAvatar = em; $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar); openSettings(); };
         grid.appendChild(b);
       });
       openOverlay("settingsOverlay");
@@ -1596,10 +1591,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        tempAvatar = ev.target.result;
-        $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar);
-      };
+      reader.onload = ev => { tempAvatar = ev.target.result; $("setAvatarPreview").innerHTML = renderAvatar(tempAvatar); };
       reader.readAsDataURL(file);
     };
 
@@ -1609,8 +1601,7 @@
       state.user.avatar = tempAvatar;
       state.user.bio = $("setBio").value.trim();
       state.user.sound = $("setSound").checked;
-      saveState();
-      syncAllUserUI();
+      saveState(); syncAllUserUI();
       if (activeRoom && mySeatIndex !== -1) {
         activeRoom.seats[mySeatIndex].name = state.user.name;
         activeRoom.seats[mySeatIndex].avatar = typeof state.user.avatar === "string" && state.user.avatar.startsWith("data:image") ? "👑" : state.user.avatar;
@@ -1621,7 +1612,6 @@
       showToast("تم حفظ إعدادات الحساب ✓");
     }
 
-    // INIT
     syncAllUserUI();
     renderCategories();
     renderRooms();
